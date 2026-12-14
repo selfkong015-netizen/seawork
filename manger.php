@@ -10,35 +10,6 @@ function manager_h($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-function attachment_url($value): string {
-    $value = trim((string)$value);
-    if ($value === '') return '';
-
-    /* الملفات التي حفظها نظام SEAWORK داخل uploads */
-    if (strpos($value, 'http://') === 0 || strpos($value, 'https://') === 0) {
-        return $value;
-    }
-
-    $value = str_replace('\\', '/', $value);
-    $value = ltrim($value, '/');
-
-    if (strpos($value, 'uploads/') === 0) {
-        return $value;
-    }
-
-    /* CV قديم مخزن كاسم ملف فقط في iusers */
-    return 'uploads/' . $value;
-}
-
-function get_youtube_embed_url($url): string {
-    $url = trim((string)$url);
-    if ($url === '') return '';
-    if (preg_match('/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/', $url, $matches)) {
-        return 'https://www.youtube.com/embed/' . $matches[1];
-    }
-    return '';
-}
-
 /* =========================================================
    تحديث بنية جدول iposts لدعم الصور وفيديوهات يوتيوب
    ========================================================= */
@@ -155,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'manag
                     session_regenerate_id(true);
                     $_SESSION['manager_logged_in'] = true;
                     $_SESSION['manager_login'] = $login_value;
-                    header('Location: /jops/manager.php');
+                    header('Location: /manger.php');
                     exit;
                 } else {
                     $error = 'كلمة مرور المدير غير صحيحة.';
@@ -172,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'manag
    ========================================================= */
 if (isset($_GET['logout']) && $_GET['logout'] === '1') {
     unset($_SESSION['manager_logged_in'], $_SESSION['manager_login']);
-    header('Location: /jops/main.php');
+    header('Location: /main.php');
     exit;
 }
 
@@ -541,7 +512,7 @@ if ($is_manager) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مدير النظام | SEAWORK</title>
-    <link rel="stylesheet" href="/jops/frontend/css/job.css">
+    <link rel="stylesheet" href="/frontend/css/job.css">
     <style>
         .manager-wrap{width:94%;max-width:1250px;margin:30px auto;padding:25px;background:rgba(17,28,51,.96);border-radius:15px;border-top:4px solid #4db8ff;box-shadow:0 15px 40px rgba(0,0,0,.35)}
         .manager-title{text-align:center;color:#4db8ff;margin-bottom:25px}
@@ -619,7 +590,7 @@ if ($is_manager) {
 
         <div class="manager-header-line">
             <h1 class="manager-title" style="margin:0;">🛡️ لوحة مدير النظام</h1>
-            <a class="manager-btn manager-danger" href="/jops/main.php" style="text-decoration:none;">تسجيل خروج المدير</a>
+            <a class="manager-btn manager-danger" href="/main.php" style="text-decoration:none;">تسجيل خروج المدير</a>
         </div>
 
         <?php if ($error !== ''): ?>

@@ -2,27 +2,7 @@
 
 session_start();
 
-/* =========================================================
-   الاتصال بقاعدة البيانات
-   ========================================================= */
-
-$servername = "localhost";
-$db_username = "root";
-$db_password = "";
-$dbname = "seawork_db";
-
-$conn = new mysqli(
-    $servername,
-    $db_username,
-    $db_password,
-    $dbname
-);
-
-if ($conn->connect_error) {
-    die("فشل الاتصال بقاعدة البيانات: " . $conn->connect_error);
-}
-
-$conn->set_charset("utf8mb4");
+include 'config/config.php';
 
 /* =========================================================
    المتغيرات
@@ -170,7 +150,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             $_SESSION["email"] = $user_email;
                             $_SESSION["logged_in"] = true;
 
-                            header("Location: /jops/main.php");
+                            header("Location: /main.php");
                             exit;
 
                         } else {
@@ -376,7 +356,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الحساب | SEAWORK</title>
 
-    <link rel="stylesheet" href="/jops/frontend/css/job.css">
+    <link rel="stylesheet" href="/frontend/css/job.css">
 
     <style>
         .account-page { min-height: calc(100vh - 150px); display:flex; justify-content:center; align-items:center; padding:40px 20px; }

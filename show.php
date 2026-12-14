@@ -21,8 +21,8 @@ $badWords = [
     "سخيف",
     "قحبة",
     "فتال",
-    
-    
+
+
 
 ];
 
@@ -163,12 +163,12 @@ $result = $conn->query(
 
     <title>منتدى الوظائف والمقالات</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-   
+
 
     <link rel="stylesheet"
-          href="/jops/frontend/css/job.css">
-          
-         
+          href="/frontend/css/job.css">
+
+
 
     <?php include 'includes/header.php'; ?>
 
@@ -412,7 +412,7 @@ $result = $conn->query(
 </main>
 
 
-<script src="/jops/frontend/js/job.js"></script>
+<script src="/frontend/js/job.js"></script>
 
 </body>
 

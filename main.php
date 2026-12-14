@@ -49,7 +49,7 @@ if (isset($_SESSION['user_id'])) {
     <meta name="viewport" content="width=1200, initial-scale=1.0">
     <title>seawork</title>
 
-    <link rel="stylesheet" type="text/css" href="/jops/frontend/css/job.css">
+    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css">
 
     <style>
         .application-result { width:90%; max-width:900px; margin:25px auto; padding:25px; border-radius:15px; text-align:center; box-sizing:border-box; animation:resultAppear .5s ease; }
@@ -62,7 +62,7 @@ if (isset($_SESSION['user_id'])) {
         .pending { background:#eef6ff; border:2px solid #4db8ff; color:#155b87; }
         @keyframes resultAppear { from{opacity:0;transform:translateY(-15px)} to{opacity:1;transform:translateY(0)} }
         @media (max-width:600px) { .application-result{width:94%;padding:18px} .application-result h2{font-size:21px} .application-result p{font-size:15px} }
-        
+
     </style>
 </head>
 <body>

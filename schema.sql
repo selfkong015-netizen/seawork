@@ -1,0 +1,74 @@
+CREATE DATABASE IF NOT EXISTS seawork_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE seawork_db;
+
+CREATE TABLE IF NOT EXISTS iuesrs (
+  user_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  gender VARCHAR(20) NOT NULL,
+  age VARCHAR(10) NOT NULL,
+  cv VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS iadmins (
+  admin_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(120) NOT NULL UNIQUE,
+  email VARCHAR(190) DEFAULT NULL,
+  password VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS iemployers (
+  employer_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  company_name VARCHAR(190) NOT NULL,
+  industry VARCHAR(190) NOT NULL,
+  company_email VARCHAR(190) NOT NULL,
+  job_title VARCHAR(190) NOT NULL,
+  job_requiremnt TEXT NOT NULL,
+  salary_range VARCHAR(120) NOT NULL,
+  company_phone VARCHAR(50) NOT NULL,
+  official_document VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS ijobs (
+  job_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  job_title VARCHAR(190) NOT NULL,
+  company_name VARCHAR(190) NOT NULL,
+  salary VARCHAR(120) NOT NULL,
+  location VARCHAR(190) NOT NULL,
+  employer_id INT UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ijobs_employer FOREIGN KEY (employer_id) REFERENCES iemployers(employer_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS iapplications (
+  app_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  applicant_name VARCHAR(120) NOT NULL,
+  applicant_email VARCHAR(190) NOT NULL,
+  applicant_experience VARCHAR(255) DEFAULT NULL,
+  applicant_message VARCHAR(255) DEFAULT NULL,
+  cv VARCHAR(255) DEFAULT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  job_id INT UNSIGNED NOT NULL,
+  status ENUM('pending','accepted','rejected') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_iapplications_user FOREIGN KEY (user_id) REFERENCES iuesrs(user_id) ON DELETE CASCADE,
+  CONSTRAINT fk_iapplications_job FOREIGN KEY (job_id) REFERENCES ijobs(job_id) ON DELETE CASCADE,
+  INDEX idx_iapplications_user_job (user_id, job_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS iposts (
+  post_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  content TEXT NOT NULL,
+  author VARCHAR(100) NOT NULL DEFAULT 'مدير النظام',
+  image VARCHAR(255) DEFAULT NULL,
+  youtube_url VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- أنشئ مديرًا باستخدام password_hash() في PHP، ولا تضع كلمة مرور حقيقية في Git.
+-- مثال PHP: echo password_hash('غيّر-هذه-الكلمة', PASSWORD_DEFAULT);

@@ -8,20 +8,20 @@
     <!-- استدعاء خط كايرو وتصميم المنصة -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css](https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css)" rel="stylesheet">
-   
-    <link rel="stylesheet" href="/jops/frontend/css/control.css">
-   
-   
+
+    <link rel="stylesheet" href="/frontend/css/control.css">
+
+
 </head>
 <body>
 <br>
-   
+
     <div class="main-container" id="r">
         <!-- لوحة التحكم لإضافة المحتوى وتحديد الصفحة -->
         <div class="admin-controls">
             <h2>⚙️ إدارة المحتوى</h2>
-            
-            
+
+
             <label>اختر الصفحة المستهدفة:</label>
             <select id="target-page" onchange="changeTargetPage()">
                 <option value="home">الرئيسية (Home)</option>
@@ -59,6 +59,6 @@
     <?php include 'includes/footer.php'?>
 
     <!-- استدعاء ملف الجافا سكريبت الخارجي -->
-    <script src="/jops/frontend/js/control.js"></script>
+    <script src="/frontend/js/control.js"></script>
 </body>
 </html>

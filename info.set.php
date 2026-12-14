@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>حول الموقع - SEAWORK</title>
-   
-    <link rel="stylesheet" type="text/css" href="/jops/frontend/css/job.css">
+
+    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css">
     <link href="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css](https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css)" rel="stylesheet">
-   
+
     <style>
         .about-section {
             max-width: 900px;
@@ -21,7 +21,7 @@
         }
         .about-section h2 { color: #4db8ff; font-size: 28px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;}
         .about-section p { font-size: 16px; color: #cbd5e1; line-height: 1.8; margin-bottom: 25px; }
-        
+
         .dev-card {
             background: #17233c;
             border-right: 5px solid #00c6ff;
@@ -39,7 +39,7 @@
     <?php include 'includes/header.php'?>
 </head>
 <body>
-   
+
     </header>
 
     <main class="container">

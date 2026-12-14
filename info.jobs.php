@@ -243,7 +243,7 @@ $result = $conn->query($sql);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الوظائف المتاحة - SEAWORK</title>
 
-    <link rel="stylesheet" type="text/css" href="/jops/frontend/css/job.css">
+    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css">
 
     <style>
         .apply-message {

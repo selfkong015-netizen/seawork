@@ -78,6 +78,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                         $_SESSION["admin_id"] = $admin["admin_id"];
                         $_SESSION["admin_username"] = $admin["username"];
+                        $_SESSION["manager_logged_in"] = true;
+                        $_SESSION["manager_login"] = $admin["username"];
 
                         /*
                          * الانتقال إلى لوحة المدير
@@ -120,13 +122,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     >
 
     <title>تسجيل الدخول | النظام الشامل</title>
-    
+
 
     <link
         rel="stylesheet"
-        href="/jops/frontend/css/job.css"
+        href="/frontend/css/job.css"
     >
-   
+
 
 </head>
 
