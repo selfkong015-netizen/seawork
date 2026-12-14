@@ -1,0 +1,174 @@
+/**
+ * SeaWork Mobile Bottom Navigation (OpenSooq-inspired)
+ * شريط التنقل السفلي الفاخر للهواتف الذكية لمنصة SEAWORK
+ * يظهر حصرياً على شاشات الجوال (أقل من أو يساوي 768 بكسل) ومخفي تماماً على أجهزة سطح المكتب.
+ */
+
+/* ========================================================
+   قاعدة سطح المكتب: إخفاء مطلق 100% فوق 768px
+   ======================================================== */
+@media (min-width: 769px) {
+    .seawork-mobile-bottom-nav {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        height: 0 !important;
+        width: 0 !important;
+        overflow: hidden !important;
+    }
+}
+
+/* ========================================================
+   قاعدة الهواتف الذكية: شريط سفلي عائم متطور
+   ======================================================== */
+@media (max-width: 768px) {
+    body {
+        padding-bottom: 78px !important;
+    }
+
+    .seawork-mobile-bottom-nav {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        height: 64px !important;
+        background: rgba(15, 23, 42, 0.94) !important;
+        backdrop-filter: blur(16px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+        border-top: 1px solid rgba(0, 198, 255, 0.25) !important;
+        box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.35) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-around !important;
+        z-index: 999999 !important;
+        direction: rtl !important;
+        padding: 0 8px !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        user-select: none !important;
+    }
+
+    .seawork-mob-nav-item {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none !important;
+        color: #94a3b8 !important;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+        height: 100%;
+        position: relative;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        -webkit-tap-highlight-color: transparent;
+        cursor: pointer;
+        padding: 4px 2px 2px;
+        background: transparent;
+        border: none;
+    }
+
+    .seawork-mob-nav-item .nav-icon {
+        font-size: 20px;
+        line-height: 1.2;
+        margin-bottom: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .seawork-mob-nav-item .nav-label {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 68px;
+        display: block;
+        transition: color 0.2s ease;
+    }
+
+    /* حالة التفاعل واللمس */
+    .seawork-mob-nav-item:active {
+        transform: scale(0.92);
+    }
+
+    /* حالة الصفحة النشطة Active State */
+    .seawork-mob-nav-item.active {
+        color: #00c6ff !important;
+    }
+
+    .seawork-mob-nav-item.active .nav-icon {
+        transform: translateY(-2px);
+        filter: drop-shadow(0 2px 8px rgba(0, 198, 255, 0.6));
+    }
+
+    .seawork-mob-nav-item.active .nav-label {
+        color: #00c6ff !important;
+        font-weight: 700;
+    }
+
+    .seawork-mob-nav-item.active::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        width: 18px;
+        height: 3px;
+        background: #00c6ff;
+        border-radius: 4px;
+        box-shadow: 0 0 8px #00c6ff;
+    }
+
+    /* ========================================================
+       الزر الأوسط الدائري البارز (إضافة إعلان / منشور - نمط السوق المفتوح)
+       ======================================================== */
+    .seawork-mob-center-slot {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        height: 100%;
+        text-decoration: none !important;
+        padding-top: 2px;
+    }
+
+    .seawork-mob-center-btn {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+        border: 3.5px solid #0f172a;
+        box-shadow: 0 -4px 18px rgba(0, 198, 255, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff !important;
+        font-size: 24px;
+        font-weight: bold;
+        transform: translateY(-16px);
+        transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease;
+        cursor: pointer;
+        outline: none;
+        text-decoration: none !important;
+    }
+
+    .seawork-mob-center-btn:active {
+        transform: translateY(-12px) scale(0.92);
+        box-shadow: 0 0 10px rgba(0, 198, 255, 0.7);
+    }
+
+    .seawork-mob-center-slot .center-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #38bdf8;
+        margin-top: -12px;
+        white-space: nowrap;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+}

@@ -1,6 +1,17 @@
 <?php
 session_start();
 
+if (isset($_SESSION['manager_logged_in']) && $_SESSION['manager_logged_in'] === true) {
+    header("Location: /manger.php");
+    exit;
+}
+
+// توجيه الطلبات العادية إلى صفحة الدخول الموحدة
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: /login.php?mode=login");
+    exit;
+}
+
 include 'config/config.php';
 
 $error = "";
@@ -16,18 +27,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } else {
 
-        /*
-         * البحث عن المدير في جدول iadmins
-         *
-         * الأعمدة:
-         * admin_id
-         * username
-         * password
-         */
-
-        $sql = "SELECT admin_id, username, password
+        $sql = "SELECT admin_id, username, email, password, is_main
                 FROM iadmins
-                WHERE username = ?
+                WHERE username = ? OR (email = ? AND email != '')
                 LIMIT 1";
 
         $stmt = $conn->prepare($sql);
@@ -38,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         } else {
 
-            $stmt->bind_param("s", $username);
+            $stmt->bind_param("ss", $username, $username);
 
             if ($stmt->execute()) {
 
@@ -48,61 +50,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     $admin = $result->fetch_assoc();
 
-                    /*
-                     * يدعم:
-                     * 1- كلمات المرور المشفرة باستخدام password_hash()
-                     * 2- كلمات المرور الموجودة حاليًا كنص عادي
-                     */
-
                     $passwordCorrect = false;
 
-                    if (password_verify($password, $admin["password"])) {
-
+                    if (!empty($admin["password"]) && password_verify($password, $admin["password"])) {
                         $passwordCorrect = true;
-
-                    } elseif (hash_equals(
-                        (string)$admin["password"],
-                        (string)$password
-                    )) {
-
+                    } elseif (!empty($admin["password"]) && hash_equals((string)$admin["password"], (string)$password)) {
                         $passwordCorrect = true;
                     }
 
                     if ($passwordCorrect) {
-
-                        /*
-                         * تسجيل دخول المدير
-                         */
-
                         session_regenerate_id(true);
 
-                        $_SESSION["admin_id"] = $admin["admin_id"];
-                        $_SESSION["admin_username"] = $admin["username"];
                         $_SESSION["manager_logged_in"] = true;
                         $_SESSION["manager_login"] = $admin["username"];
+                        $_SESSION["admin_id"] = (int)$admin["admin_id"];
+                        $_SESSION["admin_username"] = $admin["username"];
+                        $_SESSION["is_main_admin"] = (int)($admin["is_main"] ?? 0);
+                        $_SESSION["email"] = $admin["email"] ?? '';
 
-                        /*
-                         * الانتقال إلى لوحة المدير
-                         */
-
-                        header("Location: manger.php");
+                        header("Location: /manger.php");
                         exit;
-
                     } else {
-
                         $error = "اسم المستخدم أو كلمة المرور غير صحيحة.";
                     }
-
                 } else {
-
                     $error = "اسم المستخدم أو كلمة المرور غير صحيحة.";
                 }
-
             } else {
-
-                $error = "حدث خطأ أثناء تنفيذ عملية تسجيل الدخول.";
+                $error = "تعذر تنفيذ الاستعلام.";
             }
-
             $stmt->close();
         }
     }
@@ -122,13 +98,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     >
 
     <title>تسجيل الدخول | النظام الشامل</title>
-
+    
 
     <link
         rel="stylesheet"
-        href="/frontend/css/job.css"
+        href="/frontend/css/job.css?v=2.0"
     >
-
+   
 
 </head>
 

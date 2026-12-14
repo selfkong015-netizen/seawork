@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>حول الموقع - SEAWORK</title>
-
-    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css">
+   
+    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.0">
     <link href="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css](https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css)" rel="stylesheet">
-
+   
     <style>
         .about-section {
             max-width: 900px;
@@ -20,8 +20,10 @@
             text-align: right;
         }
         .about-section h2 { color: #4db8ff; font-size: 28px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;}
+        .about-section h2.about-story-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .about-seawork-icon { height: 28px; width: auto; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
         .about-section p { font-size: 16px; color: #cbd5e1; line-height: 1.8; margin-bottom: 25px; }
-
+        
         .dev-card {
             background: #17233c;
             border-right: 5px solid #00c6ff;
@@ -36,15 +38,16 @@
             padding: 5px 12px; border-radius: 15px; font-size: 13px; margin: 5px 0 5px 5px;
         }
     </style>
-    <?php include 'includes/header.php'?>
 </head>
 <body>
-
-    </header>
+    <?php include 'includes/header.php'; ?>
 
     <main class="container">
         <section class="about-section">
-            <h2>قصة منصة SEAWORK 🚀</h2>
+            <h2 class="about-story-heading">
+                <span>قصة منصة SEAWORK</span>
+                <img src="/frontend/images/seawork-icon.png" alt="SeaWork" class="about-seawork-icon">
+            </h2>
             <p>
                 نظراً للظروف الاقتصادية الصعبة وزيادة معدلات البطالة التي يواجهها الشباب والكفاءات المؤهلة، ظهرت الحاجة الماسة لبيئة عمل شفافة وعادلة. الكثير من الوسطاء يفرضون مبالغ طائلة لا تتناسب مع قدرات الباحثين عن العمل. ومن هنا ولدت فكرة <strong>SEAWORK</strong>؛ منصة رقمية عصرية تهدف لربط الكفاءات بالشركات برسوم رمزية، لندعم الشباب في كسب قوتهم وبناء مستقبلهم المهني.
             </p>
@@ -62,17 +65,12 @@
             <!-- بطاقة المطور -->
             <div class="dev-card">
                 <h2>عن مبرمج النظام 💻</h2>
-                <h3>عصام أحمد علي داحش</h3>
+                <h3>عصام أحمد علي داحش العبدي</h3>
                 <h4>مهندس برمجيات ومطور واجهات متكاملة (Full-Stack Developer)</h4>
                 <p>
-                    طالب في السنة الثانية بتخصص هندسة البرمجيات وتقنية المعلومات في معهد بغداد التقني بصنعاء. يجمع بين الشغف التقني العميق والخبرة العملية في بناء الأنظمة المعقدة.
+             مبرمج مختص بتطبيقات الويب وتطبيقات الهاتف  ونظم المعلومات 
                 </p>
-                <p style="margin-bottom: 10px; color: #fff;">التقنيات المستخدمة في التطوير:</p>
-                <div class="dev-tags">
-                    <span>HTML/CSS/JS</span>
-                    <span>PHP & MySQL</span>
-                    <span>Oracle & PL/SQL</span>
-                    <span>Database Administration</span>
+               
                 </div>
             </div>
         </section>

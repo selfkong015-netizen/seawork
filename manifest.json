@@ -1,0 +1,27 @@
+{
+  "name": "SEAWORK - منتدى الأعمال والتوظيف",
+  "short_name": "SEAWORK",
+  "description": "منصة التوظيف وسوق الأعمال الأولى لربط الكفاءات بالشركات",
+  "start_url": "/main.php",
+  "display": "standalone",
+  "background_color": "#0f2027",
+  "theme_color": "#00c6ff",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/frontend/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/frontend/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity", "utilities"]
+}

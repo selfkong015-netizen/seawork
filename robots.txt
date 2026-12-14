@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+Allow: /main.php
+Allow: /info.jobs.php
+Allow: /show.php
+Allow: /tests.php
+Allow: /sales1.php
+Allow: /info.set.php
+Allow: /login.php
+Allow: /frontend/
+
+# منع الزواحف من مسارات الإدارة والنسخ الاحتياطية الحساسة
+Disallow: /manger.php
+Disallow: /backups/
+Disallow: /config/
+Disallow: /modules/
+Disallow: /scratch/
+
+Sitemap: https://seawork.net/sitemap.xml

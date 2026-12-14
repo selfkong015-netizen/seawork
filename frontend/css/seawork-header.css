@@ -1,0 +1,532 @@
+/**
+ * SEAWORK HEADER STYLESHEET (Strictly Scoped to header.site-header)
+ * تصميم الهيدر الموحد والفاخر لمنصة SeaWork
+ * معزول تماماً بنطاق header.site-header لضمان عدم التأثير على بقية النظام
+ */
+
+header.site-header,
+header.site-header * {
+    box-sizing: border-box;
+}
+
+header.site-header {
+    background: linear-gradient(135deg, rgba(16, 32, 51, 0.98) 0%, rgba(20, 40, 64, 0.96) 55%, rgba(13, 27, 44, 0.98) 100%) !important;
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    color: #ffffff;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap;
+    gap: 16px;
+    min-height: 82px;
+    padding: 13px 28px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000 !important;
+    width: 100% !important;
+    border-bottom: 1px solid rgba(227, 210, 180, 0.24);
+    box-shadow: 0 8px 28px rgba(4, 10, 20, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* =========================================================
+   1. منطقة الهوية والشعار وزر القائمة (Brand & Trigger)
+   ========================================================= */
+header.site-header .logo-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    flex-shrink: 0;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+header.site-header .hamburger-btn {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(227, 210, 180, 0.24) !important;
+    border-radius: 11px !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 11px 9px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease !important;
+}
+
+header.site-header .hamburger-btn:hover {
+    background: rgba(227, 210, 180, 0.14) !important;
+    border-color: rgba(227, 210, 180, 0.45) !important;
+    transform: translateY(-1px);
+}
+
+header.site-header .hamburger-btn .bar {
+    height: 2.5px !important;
+    width: 100% !important;
+    background-color: #e3d2b4 !important;
+    border-radius: 999px !important;
+    display: block;
+}
+
+header.site-header .brand-logo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    padding: 4px 6px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    transition: transform 0.25s ease, filter 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+header.site-header .brand-logo-link:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.07);
+}
+
+header.site-header .seawork-header-logo {
+    height: 42px;
+    width: auto;
+    max-width: 195px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.32));
+}
+
+header.site-header .brand-title-wrap {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+/* الإبقاء على h1.brand-title متاحاً لمحركات البحث ونظام الترجمة دون تكرار بصري بجانب الشعار */
+header.site-header .brand-title-wrap .brand-title {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+header.site-header .brand-title-wrap .brand-subtitle {
+    margin: 0 !important;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid rgba(227, 210, 180, 0.28);
+    color: #d8c5a3 !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    line-height: 1.3;
+}
+
+/* =========================================================
+   2. مربع البحث الذكي (Universal Search Bar)
+   ========================================================= */
+header.site-header .search-box {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px;
+    flex: 1 1 240px;
+    max-width: 340px;
+    min-width: 180px;
+    height: 44px;
+    margin: 0 !important;
+    padding: 4px 15px 4px 5px !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(227, 210, 180, 0.24) !important;
+    border-radius: 999px !important;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+[dir="ltr"] header.site-header .search-box {
+    padding: 4px 5px 4px 15px !important;
+}
+
+header.site-header .search-box:focus-within {
+    background-color: rgba(255, 255, 255, 0.13) !important;
+    border-color: #e3d2b4 !important;
+    box-shadow: 0 0 0 3px rgba(227, 210, 180, 0.14), 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+header.site-header .search-box input {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: #f8fafc !important;
+    font-size: 14px !important;
+    width: 100% !important;
+    min-width: 0;
+    padding: 4px 6px !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    line-height: 1.4;
+}
+
+header.site-header .search-box input::placeholder {
+    color: rgba(226, 232, 240, 0.68) !important;
+}
+
+header.site-header .search-box button {
+    background: linear-gradient(135deg, #e3d2b4 0%, #bfa173 100%) !important;
+    color: #102033 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 14px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+
+header.site-header .search-box button:hover {
+    transform: scale(1.06) !important;
+    box-shadow: 0 2px 10px rgba(227, 210, 180, 0.45) !important;
+    filter: brightness(1.05);
+}
+
+/* =========================================================
+   3. روابط التنقل (Navigation Links)
+   ========================================================= */
+header.site-header .main {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+header.site-header .main a.nav-link,
+header.site-header .main a.nav-link:link,
+header.site-header .main a.nav-link:visited {
+    color: #eef3f8 !important;
+    text-decoration: none !important;
+    margin: 0 !important;
+    padding: 8px 13px !important;
+    border-radius: 10px !important;
+    border: 1px solid transparent;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    white-space: nowrap !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+header.site-header .main a.nav-link:hover {
+    background: rgba(227, 210, 180, 0.14) !important;
+    color: #f6ead6 !important;
+    border-color: rgba(227, 210, 180, 0.26);
+    transform: translateY(-1px);
+    text-decoration: none !important;
+}
+
+header.site-header .main a.nav-link.is-active {
+    background: rgba(227, 210, 180, 0.18) !important;
+    color: #f6ead6 !important;
+    border-color: rgba(227, 210, 180, 0.36);
+    box-shadow: inset 0 -2px 0 #e3d2b4;
+}
+
+header.site-header .main a.nav-link.nav-link-featured {
+    color: #7ce7ff !important;
+    background: rgba(0, 198, 255, 0.10) !important;
+    border-color: rgba(0, 198, 255, 0.28);
+}
+
+header.site-header .main a.nav-link.nav-link-featured:hover,
+header.site-header .main a.nav-link.nav-link-featured.is-active {
+    background: rgba(0, 198, 255, 0.20) !important;
+    color: #ffffff !important;
+    border-color: rgba(0, 198, 255, 0.55);
+}
+
+header.site-header .main a.nav-link.nav-link-featured.is-active {
+    box-shadow: inset 0 -2px 0 #00c6ff;
+}
+
+header.site-header .main a.nav-link.nav-link-auth {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff !important;
+    padding: 8px 15px !important;
+    letter-spacing: 0.4px;
+}
+
+header.site-header .main a.nav-link.nav-link-auth:hover,
+header.site-header .main a.nav-link.nav-link-auth.is-active {
+    background: rgba(227, 210, 180, 0.20) !important;
+    border-color: rgba(227, 210, 180, 0.45);
+    color: #f6ead6 !important;
+}
+
+/* =========================================================
+   4. الوضع المضيء (Light Mode) متناسق مع ألوان الشعار
+   ========================================================= */
+body.light-mode header.site-header {
+    background: linear-gradient(135deg, #6b4728 0%, #835935 55%, #5d3d22 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(250, 246, 240, 0.28) !important;
+    box-shadow: 0 6px 24px rgba(93, 61, 34, 0.26) !important;
+}
+
+body.light-mode header.site-header .hamburger-btn {
+    background: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(250, 246, 240, 0.28) !important;
+}
+
+body.light-mode header.site-header .hamburger-btn:hover {
+    background: rgba(255, 255, 255, 0.24) !important;
+    border-color: rgba(250, 246, 240, 0.5) !important;
+}
+
+body.light-mode header.site-header .hamburger-btn .bar {
+    background-color: #faf6f0 !important;
+}
+
+/* خلفية كحلية أنيقة للشعار في الوضع المضيء لضمان وضوح الدوائر البنية واللون الكريمي */
+body.light-mode header.site-header .brand-logo-link {
+    background: #102033;
+    padding: 5px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(227, 210, 180, 0.48);
+    box-shadow: 0 3px 10px rgba(16, 32, 51, 0.26);
+}
+
+body.light-mode header.site-header .brand-title-wrap .brand-subtitle {
+    color: #faf6f0 !important;
+    border-inline-start-color: rgba(250, 246, 240, 0.35);
+}
+
+body.light-mode header.site-header .search-box {
+    background: #ffffff !important;
+    border: 1px solid #d8c8b8 !important;
+}
+
+body.light-mode header.site-header .search-box:focus-within {
+    border-color: #102033 !important;
+    box-shadow: 0 0 0 3px rgba(250, 246, 240, 0.35) !important;
+}
+
+body.light-mode header.site-header .search-box input {
+    background: transparent !important;
+    border: none !important;
+    color: #2a180b !important;
+}
+
+body.light-mode header.site-header .search-box input::placeholder {
+    color: #7a6652 !important;
+}
+
+body.light-mode header.site-header .search-box button {
+    background: #102033 !important;
+    color: #e3d2b4 !important;
+}
+
+body.light-mode header.site-header .main a.nav-link,
+body.light-mode header.site-header .main a.nav-link:link,
+body.light-mode header.site-header .main a.nav-link:visited {
+    color: #faf6f0 !important;
+}
+
+body.light-mode header.site-header .main a.nav-link:hover,
+body.light-mode header.site-header .main a.nav-link.is-active {
+    background: rgba(255, 255, 255, 0.20) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+body.light-mode header.site-header .main a.nav-link.is-active {
+    box-shadow: inset 0 -2px 0 #faf6f0;
+}
+
+body.light-mode header.site-header .main a.nav-link.nav-link-featured {
+    background: rgba(16, 32, 51, 0.28) !important;
+    border-color: rgba(227, 210, 180, 0.42);
+    color: #fff6e5 !important;
+}
+
+body.light-mode header.site-header .main a.nav-link.nav-link-auth {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* =========================================================
+   5. التجاوب مع الشاشات المختلفة (Responsive Breakpoints)
+   ========================================================= */
+@media (max-width: 1320px) {
+    header.site-header {
+        padding: 12px 20px !important;
+        gap: 12px;
+    }
+
+    header.site-header .brand-title-wrap .brand-subtitle {
+        display: none !important;
+    }
+
+    header.site-header .main a.nav-link {
+        padding: 7px 10px !important;
+        font-size: 13.5px !important;
+    }
+}
+
+@media (max-width: 1120px) {
+    header.site-header {
+        min-height: 74px;
+        padding: 11px 16px !important;
+        gap: 10px;
+    }
+
+    header.site-header .seawork-header-logo {
+        height: 36px;
+        max-width: 165px;
+    }
+
+    header.site-header .search-box {
+        flex: 1 1 170px;
+        max-width: 240px;
+        min-width: 145px;
+        height: 40px;
+    }
+
+    header.site-header .main {
+        gap: 4px;
+    }
+
+    header.site-header .main a.nav-link {
+        padding: 7px 9px !important;
+        font-size: 12.8px !important;
+    }
+}
+
+@media (max-width: 960px) and (min-width: 769px) {
+    header.site-header {
+        flex-wrap: wrap !important;
+        padding: 12px 18px !important;
+        row-gap: 10px;
+    }
+
+    header.site-header .logo-container {
+        order: 1;
+    }
+
+    header.site-header .search-box {
+        order: 2;
+        flex: 1 1 250px;
+        max-width: 380px;
+        margin-inline-start: auto !important;
+    }
+
+    header.site-header .main {
+        order: 3;
+        flex: 1 1 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 8px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    body.light-mode header.site-header .main {
+        border-top-color: rgba(250, 246, 240, 0.22);
+    }
+}
+
+@media (max-width: 768px) {
+    header.site-header {
+        flex-wrap: wrap !important;
+        padding: 12px 14px !important;
+        gap: 10px !important;
+        min-height: auto;
+    }
+
+    header.site-header .logo-container {
+        order: 1;
+        width: 100% !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+    }
+
+    header.site-header .hamburger-btn {
+        width: 38px !important;
+        height: 38px !important;
+        padding: 9px 8px !important;
+        margin: 0 !important;
+    }
+
+    header.site-header .seawork-header-logo {
+        height: 33px;
+        max-width: 155px;
+    }
+
+    body.light-mode header.site-header .brand-logo-link {
+        padding: 4px 10px;
+    }
+
+    header.site-header .brand-title-wrap {
+        margin-inline-start: auto;
+    }
+
+    header.site-header .brand-title-wrap .brand-subtitle {
+        display: inline-flex !important;
+        border-inline-start: none;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(227, 210, 180, 0.12);
+        border: 1px solid rgba(227, 210, 180, 0.22);
+        font-size: 11px !important;
+    }
+
+    body.light-mode header.site-header .brand-title-wrap .brand-subtitle {
+        background: rgba(16, 32, 51, 0.26);
+        border-color: rgba(250, 246, 240, 0.3);
+    }
+
+    header.site-header .main {
+        display: none !important;
+    }
+
+    header.site-header .search-box {
+        order: 2 !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: 42px;
+        margin: 0 !important;
+    }
+}
+
+@media (max-width: 400px) {
+    header.site-header .seawork-header-logo {
+        height: 29px;
+        max-width: 135px;
+    }
+
+    header.site-header .brand-title-wrap .brand-subtitle {
+        display: none !important;
+    }
+}

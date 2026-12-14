@@ -1,8 +1,6 @@
 <?php
 
-session_start();
-
-include 'config/config.php';
+require_once __DIR__ . '/config/config.php';
 
 /* =========================================================
    المتغيرات
@@ -34,134 +32,131 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $mode = "login";
 
-        $email = trim($_POST["login_email"] ?? "");
+        $login_identifier = trim($_POST["login_email"] ?? "");
         $password = $_POST["login_password"] ?? "";
-        $login_email_value = $email;
+        $login_email_value = $login_identifier;
 
-        if ($email === "" || $password === "") {
+        if ($login_identifier === "" || $password === "") {
 
-            $error_msg =
-                "الرجاء إدخال البريد الإلكتروني وكلمة المرور.";
-
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
-            $error_msg =
-                "البريد الإلكتروني غير صحيح.";
+            $error_msg = "الرجاء إدخال البريد الإلكتروني أو اسم المستخدم وكلمة المرور.";
 
         } else {
 
-            /* جدول المستخدمين الصحيح: iusers */
-            $stmt = $conn->prepare(
-                "SELECT user_id, username, email, password
-                 FROM iuesrs
-                 WHERE email = ?
+            // 1. أولاً: التحقق من حسابات المدير والوسطاء في جدول iadmins
+            $adm_stmt = $conn->prepare(
+                "SELECT admin_id, username, email, password, is_main
+                 FROM iadmins
+                 WHERE username = ? OR (email = ? AND email != '')
                  LIMIT 1"
             );
 
-            if (!$stmt) {
+            $admin_authenticated = false;
 
-                $error_msg =
-                    "حدث خطأ في قاعدة البيانات: " .
-                    $conn->error;
+            if ($adm_stmt) {
+                $adm_stmt->bind_param("ss", $login_identifier, $login_identifier);
+                if ($adm_stmt->execute()) {
+                    $adm_res = $adm_stmt->get_result();
+                    if ($adm_res && $adm_res->num_rows === 1) {
+                        $admin_data = $adm_res->fetch_assoc();
+                        $admin_pass = $admin_data["password"] ?? "";
 
-            } else {
-
-                $stmt->bind_param("s", $email);
-
-                if (!$stmt->execute()) {
-
-                    $error_msg =
-                        "تعذر تنفيذ عملية تسجيل الدخول.";
-
-                } else {
-
-                    $stmt->store_result();
-
-                    if ($stmt->num_rows === 0) {
-
-                        $error_msg =
-                            "لا يوجد حساب بهذا البريد الإلكتروني.";
-
-                    } else {
-
-                        $user_id = 0;
-                        $username = "";
-                        $user_email = "";
-                        $stored_password = "";
-
-                        $stmt->bind_result(
-                            $user_id,
-                            $username,
-                            $user_email,
-                            $stored_password
-                        );
-
-                        $stmt->fetch();
-
-                        /* كلمة المرور الموجودة عندك مشفرة بـ bcrypt */
-                        $password_correct = true;
-
-                        if (
-                            $stored_password !== "" &&
-                            password_verify(
-                                $password,
-                                $stored_password
-                            )
-                        ) {
-                            $password_correct = true;
-                        }
-
-                        /* دعم الحسابات القديمة التي كانت تخزن النص مباشرة */
-                        elseif (
-                            $stored_password !== "" &&
-                            hash_equals(
-                                (string)$stored_password,
-                                (string)$password
-                            )
-                        ) {
-                            $password_correct = true;
-
-                            $new_hash = password_hash(
-                                $password,
-                                PASSWORD_DEFAULT
-                            );
-
-                            $update = $conn->prepare(
-                                "UPDATE iuesrs SET password = ? WHERE user_id = ?"
-                            );
-
-                            if ($update) {
-                                $update->bind_param(
-                                    "si",
-                                    $new_hash,
-                                    $user_id
-                                );
-                                $update->execute();
-                                $update->close();
+                        $is_pass_valid = false;
+                        if ($admin_pass !== "" && password_verify($password, $admin_pass)) {
+                            $is_pass_valid = true;
+                        } elseif ($admin_pass !== "" && hash_equals((string)$admin_pass, (string)$password)) {
+                            $is_pass_valid = true;
+                            $new_hash = password_hash($password, PASSWORD_DEFAULT);
+                            $up_adm = $conn->prepare("UPDATE iadmins SET password = ? WHERE admin_id = ?");
+                            if ($up_adm) {
+                                $up_adm->bind_param("si", $new_hash, $admin_data["admin_id"]);
+                                $up_adm->execute();
+                                $up_adm->close();
                             }
                         }
 
-                        if ($password_correct) {
-
+                        if ($is_pass_valid) {
+                            $admin_authenticated = true;
                             session_regenerate_id(true);
 
-                            $_SESSION["user_id"] = $user_id;
-                            $_SESSION["username"] = $username;
-                            $_SESSION["email"] = $user_email;
-                            $_SESSION["logged_in"] = true;
+                            $_SESSION["manager_logged_in"] = true;
+                            $_SESSION["manager_login"] = $admin_data["username"];
+                            $_SESSION["admin_id"] = (int)$admin_data["admin_id"];
+                            $_SESSION["admin_username"] = $admin_data["username"];
+                            $_SESSION["is_main_admin"] = (int)($admin_data["is_main"] ?? 0);
+                            $_SESSION["email"] = $admin_data["email"];
 
-                            header("Location: /main.php");
+                            // دخول حصري ومباشر إلى لوحة التحكم للمدير والوسطاء
+                            header("Location: /manger.php");
                             exit;
-
                         } else {
-
-                            $error_msg =
-                                "كلمة المرور غير صحيحة.";
+                            $error_msg = "كلمة المرور غير صحيحة.";
                         }
                     }
                 }
+                $adm_stmt->close();
+            }
 
-                $stmt->close();
+            // 2. ثانياً: إذا لم يكن حساب مدير/وسيط ولم يكن هناك خطأ كلمة مرور مؤكد، نتحقق من جدول المستخدمين iuesrs
+            if (!$admin_authenticated && $error_msg === "") {
+                $stmt = $conn->prepare(
+                    "SELECT user_id, username, email, password
+                     FROM iuesrs
+                     WHERE email = ? OR username = ?
+                     LIMIT 1"
+                );
+
+                if (!$stmt) {
+                    $error_msg = "حدث خطأ في قاعدة البيانات: " . $conn->error;
+                } else {
+                    $stmt->bind_param("ss", $login_identifier, $login_identifier);
+
+                    if (!$stmt->execute()) {
+                        $error_msg = "تعذر تنفيذ عملية تسجيل الدخول.";
+                    } else {
+                        $stmt->store_result();
+
+                        if ($stmt->num_rows === 0) {
+                            $error_msg = "لا يوجد حساب بهذا البريد الإلكتروني أو اسم المستخدم.";
+                        } else {
+                            $user_id = 0;
+                            $username = "";
+                            $user_email = "";
+                            $stored_password = "";
+
+                            $stmt->bind_result($user_id, $username, $user_email, $stored_password);
+                            $stmt->fetch();
+
+                            $password_correct = false;
+                            if ($stored_password !== "" && password_verify($password, $stored_password)) {
+                                $password_correct = true;
+                            } elseif ($stored_password !== "" && hash_equals((string)$stored_password, (string)$password)) {
+                                $password_correct = true;
+                                $new_hash = password_hash($password, PASSWORD_DEFAULT);
+                                $update = $conn->prepare("UPDATE iuesrs SET password = ? WHERE user_id = ?");
+                                if ($update) {
+                                    $update->bind_param("si", $new_hash, $user_id);
+                                    $update->execute();
+                                    $update->close();
+                                }
+                            }
+
+                            if ($password_correct) {
+                                session_regenerate_id(true);
+
+                                $_SESSION["user_id"] = $user_id;
+                                $_SESSION["username"] = $username;
+                                $_SESSION["email"] = $user_email;
+                                $_SESSION["logged_in"] = true;
+
+                                header("Location: /main.php");
+                                exit;
+                            } else {
+                                $error_msg = "كلمة المرور غير صحيحة.";
+                            }
+                        }
+                    }
+                    $stmt->close();
+                }
             }
         }
     }
@@ -356,7 +351,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الحساب | SEAWORK</title>
 
-    <link rel="stylesheet" href="/frontend/css/job.css">
+    <link rel="stylesheet" href="/frontend/css/job.css?v=2.0">
 
     <style>
         .account-page { min-height: calc(100vh - 150px); display:flex; justify-content:center; align-items:center; padding:40px 20px; }
@@ -412,8 +407,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <input type="hidden" name="action" value="login">
 
                 <div class="form-group">
-                    <label for="login_email">البريد الإلكتروني</label>
-                    <input type="email" id="login_email" name="login_email" placeholder="example@gmail.com" value="<?= htmlspecialchars($login_email_value, ENT_QUOTES, 'UTF-8') ?>" autocomplete="email" required>
+                    <label for="login_email">البريد الإلكتروني أو اسم المستخدم</label>
+                    <input type="text" id="login_email" name="login_email" placeholder="example@email.com أو اسم المستخدم" value="<?= htmlspecialchars($login_email_value, ENT_QUOTES, 'UTF-8') ?>" autocomplete="username" required>
                 </div>
 
                 <div class="form-group">

@@ -1,0 +1,222 @@
+ body.dbms{ 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #1e3c72, #2a5298); 
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        .login-container { 
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(15px); 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 25px rgba(0,0,0,0.5); 
+            width: 350px; 
+            text-align: center; 
+            color: white; 
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .login-container h2 { 
+            margin-bottom: 30px; 
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+        .input-group { 
+            margin-bottom: 20px; 
+            text-align: right; 
+        }
+        .input-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: bold;
+        }
+        .input-group input { 
+            width: 100%; 
+            padding: 12px; 
+            border: none; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            outline: none; 
+            background: rgba(255,255,255,0.2); 
+            color: white; 
+            font-size: 16px;
+        }
+        .input-group input::placeholder { 
+            color: #ddd; 
+        }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            border: none; 
+            border-radius: 8px; 
+            background: #ff7e5f; 
+            color: white; 
+            font-size: 18px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: 0.3s; 
+            margin-top: 10px;
+        }
+        button:hover { 
+            background: #feb47b; 
+            transform: scale(1.02);
+        }
+        #error-msg { 
+            color: #ff4d4d; 
+            margin-top: 15px; 
+            display: none; 
+            font-weight: bold;
+        }
+        /*studen*/
+         body.student {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 550px; /* ليتجاوب مع جميع الشاشات */
+            box-sizing: border-box;
+        }
+        .form-container h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #38ef7d;
+            padding-bottom: 10px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #11998e;
+            box-shadow: 0 0 5px rgba(17, 153, 142, 0.5);
+        }
+        .action-buttons, .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            color: white;
+            font-size: 15px;
+        }
+        .btn-add { background-color: #2ecc71; }
+        .btn-edit { background-color: #f39c12; }
+        .btn-delete { background-color: #e74c3c; }
+        .btn-nav { background-color: #34495e; }
+        
+        button:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        .back-btn {
+            background: transparent;
+            color: #2c3e50;
+            border: 1px solid #2c3e50;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .back-btn:hover {
+            background: #2c3e50;
+            color: white;
+        }
+
+        /* تعديلات التجاوب للهواتف المحمولة */
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 20px;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            button {
+                width: 100%;
+            }
+        }
+        /*dbms2*/
+          body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f4f7f6; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            background: linear-gradient(135deg, #ece9e6, #ffffff);
+        }
+        h1 { 
+            color: #2c3e50; 
+            margin-bottom: 50px; 
+            font-size: 36px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-container { 
+            display: flex; 
+            gap: 30px; 
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .dashboard-btn { 
+            padding: 30px 40px; 
+            font-size: 22px; 
+            font-weight: bold; 
+            color: white; 
+            border: none; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            width: 250px; 
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+        }
+        .dashboard-btn:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 15px 25px rgba(0,0,0,0.2); 
+        }
+        .btn-students { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+        .btn-hr { background: linear-gradient(135deg, #2196F3, #1565C0); }
+        .btn-finance { background: linear-gradient(135deg, #FF9800, #EF6C00); }

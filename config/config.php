@@ -41,10 +41,34 @@ function attachment_url(mixed $value): string {
 function get_youtube_embed_url(mixed $url): string {
     $url = trim((string)$url);
     if ($url === '') return '';
-    if (preg_match('/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/', $url, $matches)) {
+    if (preg_match('/(?:youtu\\.be\\/|youtube\\.com\\/(?:embed\\/|v\\/|watch\\?v=|watch\\?.+&v=|shorts\\/))([\\w-]{11})/', $url, $matches)) {
         return 'https://www.youtube.com/embed/' . $matches[1];
     }
     return '';
+}
+
+// Keep the original application's compatibility migrations, without embedding credentials.
+$compatibility_migrations = [
+    'ALTER TABLE iapplications ADD COLUMN IF NOT EXISTS manager_notes TEXT DEFAULT NULL',
+    'ALTER TABLE iapplications ADD COLUMN IF NOT EXISTS owner_admin_id INT DEFAULT NULL',
+    'ALTER TABLE iuesrs ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255) DEFAULT NULL',
+    'ALTER TABLE iuesrs ADD COLUMN IF NOT EXISTS test_results TEXT DEFAULT NULL',
+    'ALTER TABLE ijobs ADD COLUMN IF NOT EXISTS description TEXT DEFAULT NULL',
+    'ALTER TABLE ijobs ADD COLUMN IF NOT EXISTS owner_admin_id INT DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS is_main TINYINT(1) DEFAULT 0',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS terms_text TEXT DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS office_name VARCHAR(255) DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS license_no VARCHAR(100) DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS phone VARCHAR(50) DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS city VARCHAR(100) DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS address VARCHAR(255) DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS bank_name VARCHAR(100) DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS iban VARCHAR(100) DEFAULT NULL',
+    'ALTER TABLE iadmins ADD COLUMN IF NOT EXISTS office_logo VARCHAR(255) DEFAULT NULL',
+];
+foreach ($compatibility_migrations as $migration) {
+    @$conn->query($migration);
 }
 
 $latest_posts = [];

@@ -20,11 +20,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
         $job_id = (int)($_POST['job_id'] ?? 0);
         $experience = trim($_POST['applicant_experience'] ?? '');
         $applicant_message = trim($_POST['applicant_message'] ?? '');
+        $terms_agreed = isset($_POST['terms_agreed']) && $_POST['terms_agreed'] === '1';
 
-        if ($job_id <= 0) {
-            $message = "الوظيفة غير صحيحة.";
-            $message_type = "error";
-        } else {
+    if ($job_id <= 0) {
+        $message = "الوظيفة غير صحيحة.";
+        $message_type = "error";
+    } elseif (!$terms_agreed) {
+        $message = "يجب الموافقة على وثيقة الشروط والأحكام قبل إرسال طلبك.";
+        $message_type = "error";
+    } else {
 
             /* جلب بيانات المستخدم من iusers */
             $user_stmt = $conn->prepare(
@@ -36,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
 
             /* جلب الوظيفة والتأكد من وجودها */
             $job_stmt = $conn->prepare(
-                "SELECT job_id, job_title, company_name
+                "SELECT job_id, job_title, company_name, owner_admin_id
                  FROM ijobs
                  WHERE job_id = ?
                  LIMIT 1"
@@ -74,8 +78,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
 
                     $job_title = '';
                     $company_name = '';
+                    $job_owner_admin_id = null;
 
-                    $job_stmt->bind_result($tmp_jid, $job_title, $company_name);
+                    $job_stmt->bind_result($tmp_jid, $job_title, $company_name, $job_owner_admin_id);
                     $job_stmt->fetch();
 
                     /* منع إرسال طلب مكرر بينما يوجد طلب قيد الانتظار أو مقبول */
@@ -173,8 +178,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
                                 $insert = $conn->prepare(
                                     "INSERT INTO iapplications
                                     (applicant_name, applicant_email, applicant_experience,
-                                     applicant_message, cv, user_id, job_id, status)
-                                    VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')"
+                                     applicant_message, cv, user_id, job_id, owner_admin_id, status)
+                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
                                 );
 
                                 if (!$insert) {
@@ -183,14 +188,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
                                 } else {
 
                                     $insert->bind_param(
-                                        'sssssii',
+                                        'sssssiii',
                                         $user_name,
                                         $user_email,
                                         $experience,
                                         $applicant_message,
                                         $application_cv,
                                         $user_id,
-                                        $job_id
+                                        $job_id,
+                                        $job_owner_admin_id
                                     );
 
                                     if ($insert->execute()) {
@@ -226,14 +232,21 @@ $sql = "SELECT
             j.salary,
             j.location,
             j.employer_id,
-            e.official_document
+            j.owner_admin_id,
+            e.official_document,
+            adm.terms_text AS broker_terms
         FROM ijobs AS j
-        LEFT JOIN iemployers AS e
-            ON e.employer_id = j.employer_id
+        LEFT JOIN iemployers AS e ON e.employer_id = j.employer_id
+        LEFT JOIN iadmins AS adm ON adm.admin_id = j.owner_admin_id
         ORDER BY j.job_id DESC";
 
 $result = $conn->query($sql);
-
+$jobs_list = [];
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $jobs_list[] = $row;
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -241,9 +254,68 @@ $result = $conn->query($sql);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الوظائف المتاحة - SEAWORK</title>
+    <title>الوظائف المتاحة وفرص العمل - SEAWORK</title>
 
-    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css">
+    <!-- تحسين محركات البحث SEO ووسوم المشاركة -->
+    <meta name="description" content="استكشف أحدث الوظائف الشاغرة وفرص العمل في كبرى الشركات والمؤسسات. قدم سيرتك الذاتية وتواصل مباشرة مع أصحاب الأعمال عبر منصة SEAWORK.">
+    <meta name="keywords" content="وظائف شاغرة, فرص عمل, توظيف, شركات, رواتب, تقديم وظيفة, SEAWORK">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://seawork.net/info.jobs.php">
+    <meta property="og:title" content="الوظائف المتاحة وفرص العمل - SEAWORK">
+    <meta property="og:description" content="استكشف أحدث الوظائف الشاغرة وقدم طلبك الآن عبر منصة SEAWORK.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://seawork.net/info.jobs.php">
+
+    <!-- Schema.org JSON-LD مهيكل لمحرك بحث وظائف Google (Google for Jobs) -->
+    <?php if (!empty($jobs_list)): ?>
+    <script type="application/ld+json">
+    [
+        <?php 
+        $json_jobs = [];
+        foreach (array_slice($jobs_list, 0, 15) as $jb) {
+            $json_jobs[] = json_encode([
+                "@context" => "https://schema.org/",
+                "@type" => "JobPosting",
+                "title" => $jb['job_title'],
+                "description" => !empty($jb['description']) ? $jb['description'] : ($jb['job_title'] . ' لدى ' . $jb['company_name']),
+                "identifier" => [
+                    "@type" => "PropertyValue",
+                    "name" => $jb['company_name'],
+                    "value" => "JOB-" . $jb['job_id']
+                ],
+                "datePosted" => date('Y-m-d'),
+                "validThrough" => date('Y-m-d', strtotime('+3 months')),
+                "employmentType" => "FULL_TIME",
+                "hiringOrganization" => [
+                    "@type" => "Organization",
+                    "name" => $jb['company_name']
+                ],
+                "jobLocation" => [
+                    "@type" => "Place",
+                    "address" => [
+                        "@type" => "PostalAddress",
+                        "addressLocality" => $jb['location'],
+                        "addressCountry" => "YE"
+                    ]
+                ],
+                "baseSalary" => [
+                    "@type" => "MonetaryAmount",
+                    "currency" => "YER",
+                    "value" => [
+                        "@type" => "QuantitativeValue",
+                        "value" => (float)$jb['salary'],
+                        "unitText" => "MONTH"
+                    ]
+                ]
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+        echo implode(",\n", $json_jobs);
+        ?>
+    ]
+    </script>
+    <?php endif; ?>
+
+    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.0">
 
     <style>
         .apply-message {
@@ -291,62 +363,157 @@ $result = $conn->query($sql);
         .job-details-btn:hover {
             transform: translateY(-1px);
         }
-        .apply-panel {
+        /* Modal Popup for Job Application */
+        .apply-modal-backdrop {
             display: none;
-            margin-top: 15px;
-            padding: 18px;
-            border-radius: 12px;
-            background: rgba(34,49,79,.55);
-            border: 1px solid rgba(77,184,255,.25);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 18, 36, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+            animation: applyFadeIn 0.25s ease-out;
         }
-        .apply-panel label {
-            display: block;
-            color: #00c6ff;
-            margin: 10px 0 7px;
+        .apply-modal-backdrop.active {
+            display: flex;
+        }
+        @keyframes applyFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .apply-modal-box {
+            background: #18233c;
+            border: 1px solid rgba(77, 184, 255, 0.35);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            overflow-y: auto;
+            color: #fff;
+            padding: 24px 28px;
+            position: relative;
+            box-sizing: border-box;
+            animation: applySlideUp 0.25s ease-out;
+        }
+        @keyframes applySlideUp {
+            from { transform: translateY(25px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .apply-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+        }
+        .apply-modal-title {
+            font-size: 1.25rem;
             font-weight: bold;
+            color: #00c6ff;
+            margin: 0;
         }
-        .apply-panel input,
-        .apply-panel textarea {
+        .apply-modal-subtitle {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        .apply-modal-close {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0 6px;
+        }
+        .apply-modal-close:hover {
+            color: #ff5e62;
+        }
+        .apply-modal-box label {
+            display: block;
+            color: #60a5fa;
+            margin: 12px 0 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .apply-modal-box input[type="text"],
+        .apply-modal-box textarea,
+        .apply-modal-box input[type="file"] {
             width: 100%;
             box-sizing: border-box;
-            padding: 10px;
+            padding: 11px 14px;
             border-radius: 8px;
-            border: 1px solid rgba(255,255,255,.15);
-            background: #22314f;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: #0f172a;
             color: #fff;
             font-family: inherit;
+            font-size: 14px;
             outline: none;
+            transition: border-color 0.2s;
         }
-        .apply-panel textarea {
+        .apply-modal-box input[type="text"]:focus,
+        .apply-modal-box textarea:focus {
+            border-color: #00c6ff;
+        }
+        .apply-modal-box textarea {
             min-height: 95px;
             resize: vertical;
         }
-        .apply-submit {
-            margin-top: 12px;
-            background: #16b978;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 18px;
-            font-family: inherit;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .apply-cancel {
-            margin-top: 12px;
-            background: #7b2d3a;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 18px;
-            font-family: inherit;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .apply-note {
+        .apply-modal-note {
             margin-top: 8px;
-            color: #b0c4de;
-            font-size: 13px;
+            color: #94a3b8;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+        .apply-modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+        .apply-modal-submit {
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 22px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.15s;
+        }
+        .apply-modal-submit:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+        .apply-modal-cancel {
+            background: #334155;
+            color: #e2e8f0;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 20px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .apply-modal-cancel:hover {
+            background: #475569;
         }
     </style>
 </head>
@@ -368,9 +535,9 @@ $result = $conn->query($sql);
 
         <div class="jobs-container">
 
-            <?php if ($result && $result->num_rows > 0): ?>
+            <?php if (!empty($jobs_list)): ?>
 
-                <?php while ($job = $result->fetch_assoc()): ?>
+                <?php foreach ($jobs_list as $job): ?>
 
                     <?php
                     $jobId = (int)$job['job_id'];
@@ -423,7 +590,11 @@ $result = $conn->query($sql);
                                 <button
                                     type="button"
                                     class="job-apply-btn"
-                                    onclick="toggleBox('apply-<?= $jobId ?>')"
+                                    data-job-id="<?= $jobId ?>"
+                                    data-job-title="<?= htmlspecialchars($job['job_title'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-company="<?= htmlspecialchars($job['company_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-terms="<?= htmlspecialchars($job['broker_terms'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                    onclick="openApplyModal(this)"
                                 >
                                     📩 التقديم على الوظيفة
                                 </button>
@@ -459,50 +630,9 @@ $result = $conn->query($sql);
                             <p><strong>📍 الموقع:</strong> <?= $job['location'] !== '' ? htmlspecialchars($job['location'], ENT_QUOTES, 'UTF-8') : 'غير محدد' ?></p>
                         </div>
 
-                        <?php if ($isLoggedIn): ?>
-                            <div id="apply-<?= $jobId ?>" class="apply-panel">
-                                <form method="POST" enctype="multipart/form-data">
-                                    <input type="hidden" name="action" value="apply">
-                                    <input type="hidden" name="job_id" value="<?= $jobId ?>">
-
-                                    <strong style="color:#fff;">التقديم على: <?= htmlspecialchars($job['job_title'], ENT_QUOTES, 'UTF-8') ?></strong>
-
-                                    <label for="experience-<?= $jobId ?>">الخبرة</label>
-                                    <input
-                                        type="text"
-                                        id="experience-<?= $jobId ?>"
-                                        name="applicant_experience"
-                                        maxlength="255"
-                                        placeholder="اكتب خبرتك أو تخصصك"
-                                    >
-
-                                    <label for="message-<?= $jobId ?>">رسالتك إلى المدير</label>
-                                    <textarea
-                                        id="message-<?= $jobId ?>"
-                                        name="applicant_message"
-                                        maxlength="255"
-                                        placeholder="لماذا أنت مناسب لهذه الوظيفة؟"
-                                    ></textarea>
-
-                                    <label for="cv-<?= $jobId ?>">مرفق الطلب (اختياري)</label>
-                                    <input
-                                        type="file"
-                                        id="cv-<?= $jobId ?>"
-                                        name="application_cv"
-                                        accept=".pdf,.doc,.docx"
-                                    >
-
-                                    <div class="apply-note">إذا لم ترفق ملفًا هنا، سيستخدم النظام السيرة الذاتية المحفوظة في حسابك.</div>
-
-                                    <button type="submit" class="apply-submit">إرسال الطلب للمدير</button>
-                                    <button type="button" class="apply-cancel" onclick="toggleBox('apply-<?= $jobId ?>')">إلغاء</button>
-                                </form>
-                            </div>
-                        <?php endif; ?>
-
                     </div>
 
-                <?php endwhile; ?>
+                <?php endforeach; ?>
 
             <?php else: ?>
 
@@ -517,6 +647,68 @@ $result = $conn->query($sql);
     </section>
 </main>
 
+<!-- نافذة منبثقة وسط الشاشة للتقديم على الوظيفة -->
+<div id="applyModalBackdrop" class="apply-modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="apply-modal-box" role="dialog" aria-modal="true" aria-labelledby="applyModalTitle">
+        <div class="apply-modal-header">
+            <div>
+                <h3 id="applyModalTitle" class="apply-modal-title">التقديم على الوظيفة</h3>
+                <div class="apply-modal-subtitle" id="applyModalSubtitle"></div>
+            </div>
+            <button type="button" class="apply-modal-close" onclick="closeApplyModal()" title="إغلاق">&times;</button>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="jobApplyForm">
+            <input type="hidden" name="action" value="apply">
+            <input type="hidden" name="job_id" id="modalJobId" value="">
+
+            <label for="modalExperience">💼 الخبرة أو التخصص</label>
+            <input
+                type="text"
+                id="modalExperience"
+                name="applicant_experience"
+                maxlength="255"
+                placeholder="اكتب خبرتك أو تخصصك المهني"
+            >
+
+            <label for="modalMessage">💬 رسالتك إلى جهة التوظيف</label>
+            <textarea
+                id="modalMessage"
+                name="applicant_message"
+                maxlength="500"
+                placeholder="وضح بإيجاز مهاراتك ولماذا أنت الأنسب لهذه الوظيفة..."
+            ></textarea>
+
+            <label for="modalCv">📎 مرفق الطلب / السيرة الذاتية (اختياري)</label>
+            <input
+                type="file"
+                id="modalCv"
+                name="application_cv"
+                accept=".pdf,.doc,.docx"
+            >
+            <div class="apply-modal-note">
+                ℹ️ إذا لم ترفق ملفًا هنا، سيستخدم النظام السيرة الذاتية المحفوظة في ملفك الشخصي تلقائيًا.
+            </div>
+
+            <!-- وثيقة الشروط الخاصة بالوسيط إن وُجدت -->
+            <div id="modalTermsSection" style="display:none; margin-top:15px; background:rgba(0,114,255,0.08); border:2px solid rgba(77,184,255,.4); border-radius:10px; padding:14px;">
+                <strong style="color:#00c6ff; display:block; margin-bottom:8px; font-size:13px;">📄 شروط وأحكام وسيط التوظيف – يجب القراءة والموافقة للتقديم:</strong>
+                <div id="modalTermsContent" style="background:#0f1a2e; border-radius:8px; padding:10px; max-height:130px; overflow-y:auto; color:#e2e8f0; font-size:12.5px; line-height:1.7; white-space:pre-wrap; text-align:right; direction:rtl; border:1px solid rgba(255,255,255,.1);"></div>
+                <label style="display:flex; align-items:flex-start; gap:10px; margin-top:12px; cursor:pointer; color:#fff; font-size:13px; font-weight:bold; line-height:1.5;">
+                    <input type="checkbox" name="terms_agreed" value="1" id="modalTermsCheckbox" style="width:18px; height:18px; min-width:18px; margin-top:2px; cursor:pointer; accent-color:#00c6ff;">
+                    <span>أوافق على شروط وأحكام الوسيط المذكورة أعلاه، وأُقِرُّ بصحة بياناتي المقدَّمة وإخلاء المسؤولية وفق ما ورد فيها.</span>
+                </label>
+            </div>
+            <input type="hidden" id="modalDefaultTerms" name="terms_agreed" value="1" disabled>
+
+            <div class="apply-modal-footer">
+                <button type="button" class="apply-modal-cancel" onclick="closeApplyModal()">إلغاء</button>
+                <button type="submit" class="apply-modal-submit">📩 إرسال الطلب</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <?php include 'includes/footer.php'; ?>
 
 <script>
@@ -525,6 +717,62 @@ function toggleBox(id) {
     if (!box) return;
     box.style.display = box.style.display === 'none' || box.style.display === '' ? 'block' : 'none';
 }
+
+function openApplyModal(btn) {
+    const jobId = btn.getAttribute('data-job-id');
+    const jobTitle = btn.getAttribute('data-job-title');
+    const company = btn.getAttribute('data-company');
+    const terms = (btn.getAttribute('data-terms') || '').trim();
+
+    document.getElementById('modalJobId').value = jobId;
+    document.getElementById('applyModalTitle').textContent = 'التقديم على: ' + jobTitle;
+    document.getElementById('applyModalSubtitle').textContent = '🏢 جهة العمل: ' + company;
+
+    const termsSection = document.getElementById('modalTermsSection');
+    const termsContent = document.getElementById('modalTermsContent');
+    const termsCheckbox = document.getElementById('modalTermsCheckbox');
+    const defaultTerms = document.getElementById('modalDefaultTerms');
+
+    if (terms !== '') {
+        termsContent.textContent = terms;
+        termsSection.style.display = 'block';
+        termsCheckbox.required = true;
+        termsCheckbox.checked = false;
+        termsCheckbox.disabled = false;
+        defaultTerms.disabled = true;
+    } else {
+        termsContent.textContent = '';
+        termsSection.style.display = 'none';
+        termsCheckbox.required = false;
+        termsCheckbox.checked = false;
+        termsCheckbox.disabled = true;
+        defaultTerms.disabled = false;
+    }
+
+    const backdrop = document.getElementById('applyModalBackdrop');
+    backdrop.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeApplyModal() {
+    const backdrop = document.getElementById('applyModalBackdrop');
+    if (backdrop) {
+        backdrop.classList.remove('active');
+    }
+    document.body.style.overflow = '';
+}
+
+function handleBackdropClick(event) {
+    if (event.target === document.getElementById('applyModalBackdrop')) {
+        closeApplyModal();
+    }
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeApplyModal();
+    }
+});
 </script>
 
 </body>

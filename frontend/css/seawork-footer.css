@@ -1,0 +1,341 @@
+/**
+ * SEAWORK FOOTER STYLESHEET (Strictly Scoped to footer.site-footer)
+ * تصميم الفوتر المتناسق مع الهيدر وشعار SeaWork
+ * معزول تماماً بنطاق footer.site-footer لضمان عدم التأثير على بقية النظام
+ */
+
+footer.site-footer,
+footer.site-footer * {
+    box-sizing: border-box;
+}
+
+footer.site-footer {
+    background: linear-gradient(180deg, rgba(16, 32, 51, 0.98) 0%, rgba(11, 22, 36, 0.99) 100%) !important;
+    border-top: 1px solid rgba(227, 210, 180, 0.24) !important;
+    box-shadow: 0 -8px 28px rgba(4, 10, 20, 0.36);
+    color: #cbd5e1 !important;
+    padding-top: 52px !important;
+    margin-top: 60px;
+    font-size: 14px;
+    text-align: start;
+}
+
+footer.site-footer .footer-top-container {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 0 28px 42px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+    gap: 36px;
+}
+
+footer.site-footer .footer-logo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+footer.site-footer .footer-logo-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none !important;
+    padding: 4px 6px;
+    border-radius: 10px;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+footer.site-footer .footer-logo-link:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.07);
+}
+
+footer.site-footer .seawork-footer-logo {
+    height: 38px;
+    width: auto;
+    max-width: 185px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.32));
+}
+
+footer.site-footer .footer-brand-sr {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+footer.site-footer .footer-brand-subtitle {
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid rgba(227, 210, 180, 0.28);
+    color: #d8c5a3;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+footer.site-footer .footer-desc {
+    color: #b4c2d1 !important;
+    line-height: 1.8 !important;
+    margin: 0 0 20px 0 !important;
+    font-size: 14px;
+}
+
+footer.site-footer .social-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+footer.site-footer .social-links a {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(227, 210, 180, 0.24) !important;
+    color: #f6ead6 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    font-size: 16px;
+    transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+footer.site-footer .social-links a:hover {
+    background: rgba(227, 210, 180, 0.18) !important;
+    border-color: #e3d2b4 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+footer.site-footer .footer-col h3 {
+    color: #e3d2b4 !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    margin: 0 0 18px 0 !important;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+footer.site-footer .footer-col h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: 0;
+    right: auto;
+    width: 42px;
+    height: 3px;
+    background: linear-gradient(90deg, #e3d2b4, #725036) !important;
+    border-radius: 999px;
+}
+
+footer.site-footer .footer-col ul {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+footer.site-footer .footer-col ul li {
+    margin-bottom: 11px;
+}
+
+footer.site-footer .footer-col ul li a {
+    color: #dbe4ee !important;
+    text-decoration: none !important;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-block;
+    transition: color 0.2s ease, padding-inline-start 0.2s ease !important;
+}
+
+footer.site-footer .footer-col ul li a:hover {
+    color: #e3d2b4 !important;
+    padding-inline-start: 6px;
+    padding-right: 0;
+    text-decoration: none !important;
+}
+
+footer.site-footer .contact-info-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #dbe4ee !important;
+}
+
+footer.site-footer .contact-info-list li a {
+    color: #dbe4ee !important;
+}
+
+footer.site-footer .contact-info-list li a:hover {
+    color: #e3d2b4 !important;
+}
+
+footer.site-footer .c-icon {
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+footer.site-footer .footer-bottom-bar {
+    background: rgba(8, 16, 28, 0.72) !important;
+    border-top: 1px solid rgba(227, 210, 180, 0.14) !important;
+    padding: 18px 28px;
+}
+
+footer.site-footer .footer-bottom-container {
+    max-width: 1260px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+footer.site-footer .footer-bottom-container p {
+    color: #b8c4d2 !important;
+    margin: 0 !important;
+    font-size: 13.5px;
+}
+
+footer.site-footer .footer-bottom-container strong {
+    color: #e3d2b4;
+}
+
+footer.site-footer .legal-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #8a99ad;
+}
+
+footer.site-footer .legal-links a {
+    color: #b8c4d2 !important;
+    text-decoration: none !important;
+    font-size: 13px;
+    transition: color 0.2s ease;
+}
+
+footer.site-footer .legal-links a:hover {
+    color: #e3d2b4 !important;
+}
+
+/* =========================================================
+   الوضع المضيء للفوتر (Light Mode) متطابق مع الهيدر
+   ========================================================= */
+body.light-mode footer.site-footer {
+    background: linear-gradient(135deg, #6b4728 0%, #835935 55%, #5d3d22 100%) !important;
+    border-top: 1px solid rgba(250, 246, 240, 0.28) !important;
+    box-shadow: 0 -6px 24px rgba(93, 61, 34, 0.22);
+    color: #faf6f0 !important;
+}
+
+body.light-mode footer.site-footer .footer-logo-link {
+    background: #102033;
+    padding: 6px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(227, 210, 180, 0.48);
+    box-shadow: 0 3px 10px rgba(16, 32, 51, 0.26);
+}
+
+body.light-mode footer.site-footer .footer-brand-subtitle {
+    color: #faf6f0 !important;
+    border-inline-start-color: rgba(250, 246, 240, 0.35);
+}
+
+body.light-mode footer.site-footer .footer-desc {
+    color: #f3e9dc !important;
+}
+
+body.light-mode footer.site-footer .footer-col h3 {
+    color: #ffffff !important;
+}
+
+body.light-mode footer.site-footer .footer-col h3::after {
+    background: #e3d2b4 !important;
+}
+
+body.light-mode footer.site-footer .footer-col ul li,
+body.light-mode footer.site-footer .contact-info-list li {
+    color: #f5ede2 !important;
+}
+
+body.light-mode footer.site-footer a,
+body.light-mode footer.site-footer a:link,
+body.light-mode footer.site-footer a:visited {
+    color: #faf6f0 !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+body.light-mode footer.site-footer a:hover {
+    color: #ffffff !important;
+    text-decoration: none !important;
+}
+
+body.light-mode footer.site-footer .social-links a {
+    background: rgba(16, 32, 51, 0.32) !important;
+    border-color: rgba(250, 246, 240, 0.42) !important;
+    color: #ffffff !important;
+}
+
+body.light-mode footer.site-footer .social-links a:hover {
+    background: rgba(16, 32, 51, 0.55) !important;
+    border-color: #ffffff !important;
+}
+
+body.light-mode footer.site-footer .footer-bottom-bar {
+    background: rgba(34, 20, 10, 0.34) !important;
+    border-top: 1px solid rgba(250, 246, 240, 0.18) !important;
+}
+
+body.light-mode footer.site-footer .footer-bottom-container p,
+body.light-mode footer.site-footer .legal-links {
+    color: #f0e3d3 !important;
+}
+
+body.light-mode footer.site-footer .footer-bottom-container strong {
+    color: #ffffff;
+}
+
+/* =========================================================
+   التجاوب مع التابلت والجوال (Responsive Footer)
+   ========================================================= */
+@media (max-width: 991px) {
+    footer.site-footer .footer-top-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 28px;
+    }
+}
+
+@media (max-width: 640px) {
+    footer.site-footer {
+        padding-top: 38px !important;
+        margin-top: 40px;
+    }
+
+    footer.site-footer .footer-top-container {
+        grid-template-columns: 1fr;
+        gap: 26px;
+        padding: 0 18px 30px;
+    }
+
+    footer.site-footer .footer-bottom-bar {
+        padding: 16px 18px;
+    }
+
+    footer.site-footer .footer-bottom-container {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+    }
+}

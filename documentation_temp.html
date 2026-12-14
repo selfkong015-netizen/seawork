@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الدليل التوثيقي الشامل والشرح التفصيلي لأكواد وهيكلية مشروع منصة SEAWORK</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm 15mm 20mm 15mm;
+            @bottom-center {
+                content: "صفحة " counter(page);
+            }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, 'Arial', sans-serif;
+            color: #1e293b;
+            line-height: 1.7;
+            background: #fff;
+            margin: 0;
+            padding: 0;
+            font-size: 13.5pt;
+        }
+        
+        .page {
+            page-break-after: always;
+            padding: 10px 5px;
+            box-sizing: border-box;
+            position: relative;
+            min-height: 94vh;
+        }
+
+        .cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #ffffff;
+            border-radius: 15px;
+            padding: 50px 30px;
+            page-break-after: always;
+            min-height: 90vh;
+        }
+        
+        .cover-title {
+            font-size: 28pt;
+            font-weight: 800;
+            color: #00c6ff;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .cover-subtitle {
+            font-size: 18pt;
+            color: #e2e8f0;
+            margin-bottom: 40px;
+        }
+
+        .cover-meta {
+            margin-top: 50px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px 35px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,198,255,0.4);
+            font-size: 13pt;
+        }
+
+        .header-bar {
+            border-bottom: 3px solid #00c6ff;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .unit-badge {
+            background: linear-gradient(90deg, #0072ff, #00c6ff);
+            color: #fff;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 11pt;
+            font-weight: bold;
+        }
+
+        h1 { font-size: 20pt; color: #0f172a; margin-top: 0; }
+        h2 { font-size: 16pt; color: #0284c7; border-right: 4px solid #00c6ff; padding-right: 10px; margin-top: 22px; }
+        h3 { font-size: 13pt; color: #334155; margin-top: 15px; }
+
+        p { margin-bottom: 12px; text-align: justify; }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 11pt;
+            line-height: 1.5;
+            overflow-x: auto;
+            border-left: 4px solid #00c6ff;
+            margin: 15px 0;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .code-comment { color: #94a3b8; font-style: italic; }
+        .code-keyword { color: #f43f5e; font-weight: bold; }
+        .code-string { color: #4ade80; }
+        .code-func { color: #fbbf24; }
+
+        .info-box {
+            background: #f0f9ff;
+            border-right: 4px solid #0284c7;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 12pt;
+            color: #0369a1;
+        }
+
+        .sql-box {
+            background: #fdf4ff;
+            border-right: 4px solid #c084fc;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 12pt;
+            color: #6b21a8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+            font-size: 11pt;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 9px 12px;
+            text-align: right;
+        }
+
+        th {
+            background: #0f2334;
+            color: #00c6ff;
+        }
+
+        tr:nth-child(even) { background: #f8fafc; }
+
+        .footer-page-num {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 10pt;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== غلاف المستند ==================== -->
+    <div class="cover-page">
+        <div style="font-size: 50pt; margin-bottom: 10px;">🌊</div>
+        <div class="cover-title">منصة SEAWORK للتوظيف والأعمال</div>
+        <div class="cover-subtitle">الدليل التوثيقي الشامل والشرح التفصيلي لأكواد وتصميم النظام المبرمج بلغة PHP وقواعد البيانات</div>
+        
+        <div class="cover-meta">
+            <p style="margin: 5px 0; text-align: center;"><strong>المؤلف والمهندس:</strong> فريق تطوير منصة SEAWORK</p>
+            <p style="margin: 5px 0; text-align: center;"><strong>نوع التوثيق:</strong> دليل برمي هندسي تفصيلي مبسط (30 وحدة توثيقية)</p>
+            <p style="margin: 5px 0; text-align: center;"><strong>تاريخ الاصدار:</strong> سبتمبر 2026 - الإصدار المتقدم v2.0</p>
+        </div>
+    </div>
+
+    <!-- ==================== جدول المحتويات والوحدات ==================== -->
+    <div class="page">
+        <div class="header-bar">
+            <span>فهرس الوحدات التوثيقية للمشروع</span>
+            <span class="unit-badge">جدول المحتويات</span>
+        </div>
+        <h1>📜 محتويات هذا المستند التوثيقي</h1>
+        <p>يحتوي هذا المستند على شرح مبسط وهندسي شامل لكافة ملفات وأكواد مشروع منصة SEAWORK المكتوبة بلغة PHP والاستعلامات المنفذة، مقسمة على 30 وحدة تفصيلية:</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>الوحدة</th>
+                    <th>الملف المستهدف</th>
+                    <th>موضوع الشرح والوظيفة البرمجية</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>config/config.php</td><td>إعدادات الاتصال بقاعدة البيانات والتهيئات الهيكلية</td></tr>
+                <tr><td>2</td><td>config/config.php (متقدم)</td><td>أوامر التحديث الهيكلي الآلي ومصفوفات الجداول SQL</td></tr>
+                <tr><td>3</td><td>includes/header.php</td><td>إدارة الجلسات وبيانات المستخدمين واكتشاف الدخول</td></tr>
+                <tr><td>4</td><td>includes/header.php (الواجهة)</td><td>محرك الأفاتارات الفاخرة Vector 3D والقائمة الجانبية</td></tr>
+                <tr><td>5</td><td>includes/footer.php</td><td>الهيكل التذييلي وقواعد العرض والشروط والروابط</td></tr>
+                <tr><td>6</td><td>main.php (الهيرو والإحصائيات)</td><td>بناء الواجهة الرئيسية وعرض البيانات المباشرة</td></tr>
+                <tr><td>7</td><td>main.php (الوظائف والمقالات)</td><td>استعلام الجلب الديناميكي لأحدث الشواغر والمقالات المنشورة</td></tr>
+                <tr><td>8</td><td>main.php (الأسئلة والنشرة)</td><td>معالجة الأسئلة الشائعة Accordion والاشتراك البريدي</td></tr>
+                <tr><td>9</td><td>plural_api.php (المحرك)</td><td>معمارية محرك مساعد بلورال الذكي والربط بالخادم</td></tr>
+                <tr><td>10</td><td>plural_api.php (البحث)</td><td>محرك الاقتباس والبحث في شبكة المعرفة المفتوحة (Wikipedia API)</td></tr>
+                <tr><td>11</td><td>info.jobs.php (التصفح)</td><td>عرض وتصفية الوظائف والبحث بالكلمات المفتاحية</td></tr>
+                <tr><td>12</td><td>info.jobs.php (التقديم)</td><td>معالجة الطلبات وإدخال البيانات لجدول iapplications</td></tr>
+                <tr><td>13</td><td>show.php (المنتدى)</td><td>معالجة نشر المقالات وتضمين فيديوهات يوتيوب المباشرة</td></tr>
+                <tr><td>14</td><td>show.php (التفاعل)</td><td>نظام الردود والتعليقات والتحقق من صلاحية المستخدمين</td></tr>
+                <tr><td>15</td><td>tests.php (المحرك)</td><td>مصفوفات وقواعد بيانات الاختبارات العملية والمهارية</td></tr>
+                <tr><td>16</td><td>tests.php (النتائج)</td><td>خوارزمية احتساب نسبة الإتقان وحفظ النتائج بـ JSON</td></tr>
+                <tr><td>17</td><td>login.php (التوثيق)</td><td>معالجة تسجيل الدخول والتحقق من كلمة السر المشفرة</td></tr>
+                <tr><td>18</td><td>login.php (التسجيل)</td><td>إنشاء الحسابات الجديدة وفحص تكرار البيانات</td></tr>
+                <tr><td>19</td><td>update_profile.php</td><td>تحديث الملف الشخصي ورفع الأفاتار وتخزينه في الخادم</td></tr>
+                <tr><td>20</td><td>manger.php (التحكم)</td><td>لوحة التحكم الرئيسية وإحصائيات الطلبات والشواغر</td></tr>
+                <tr><td>21</td><td>manger.php (إدارة الطلبات)</td><td>مراجعة طلبات التوظيف وإضافة ملاحظات القبول والرفض</td></tr>
+                <tr><td>22</td><td>manger.php (المقالات)</td><td>إدارة المقالات والنشرات التوعوية والإعلانات النشطة</td></tr>
+                <tr><td>23</td><td>pass.php (الحماية)</td><td>مدير النظام وبوابة التحقق من كلمة مرور الإدارة الحصينة</td></tr>
+                <tr><td>24</td><td>sales1.php (الشركات)</td><td>تسجيل العملاء التجاريين والشركات وتوثيق بيانات المؤسسة</td></tr>
+                <tr><td>25</td><td>download_company_document.php</td><td>نظام التحقق والتنزيل الآمن لوثائق الشركات الرسمية</td></tr>
+                <tr><td>26</td><td>export.php</td><td>تصدير تقارير الوظائف والمستخدمين بصيغ البيانات Excel/CSV</td></tr>
+                <tr><td>27</td><td>sw.js (PWA Engine)</td><td>الـ Service Worker واستراتيجية الكاش Network-First</td></tr>
+                <tr><td>28</td><td>manifest.json</td><td>إعدادات تطبيق PWA وأيقونات الشاشة الرئيسية والهاتف</td></tr>
+                <tr><td>29</td><td>frontend/css/job.css</td><td>نظام التنسيقات الاستجابية والميديا كويري لجميع الأجهزة</td></tr>
+                <tr><td>30</td><td>الحماية المعمارية والتوصيات</td><td>تحصين الموقع ضد ثغرات SQLi و XSS والتطلعات المستقبيلة</td></tr>
+            </tbody>
+        </table>
+        
+        <div class="footer-page-num">صفحة 2</div>
+    </div>
+
+
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 1 من 30</span>
+        </div>
+        
+        <h1>الوحدة 1: إعدادات الاتصال بقاعدة البيانات (config/config.php)</h1>
+        <h2>تهيئة كائن الاتصال وإدارة الخادم المحلي</h2>
+        
+        <p>تعتبر هذه الصفحة الحجر الأساسي لكافة العمليات البرمجية في المنصة، حيث يتم إنشاء الاتصال بين لغة PHP ونظام إدارة قواعد البيانات MySQL باستخدام كائن mysqli.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// config/config.php
+$host = "localhost";
+$user = "root";
+$password = "";
+$database = "seawork_db";
+
+// إنشاء كائن الاتصال بقاعدة البيانات
+$conn = new mysqli($host, $user, $password, $database);
+
+// التحقق من نجاح الاتصال
+if ($conn->connect_error) {
+    die("فشل الاتصال بقاعدة البيانات: " . $conn->connect_error);
+}
+
+// ضبط ترميز النصوص لدعم اللغة العربية بشكل كامل
+$conn->set_charset("utf8mb4");</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            يقوم هذا الكود بالاتصال بقاعدة البيانات <code>seawork_db</code>. عند حدوث أي خطأ في الاتصال (مثل توقف الخادم أو خطأ في كلمة السر)، تتوقف الدالة فوراً باستخدام <code>die()</code> وتطبع رسالة التنبيه. يتم استخدام الترميز <code>utf8mb4</code> لضمان حفظ واسترجاع النصوص العربية والرموز التعبيرية (Emoji) دون تشويه.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = 'seawork_db';</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 3 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 2 من 30</span>
+        </div>
+        
+        <h1>الوحدة 2: التحديث الهيكلي الآلي للجداول (config/config.php)</h1>
+        <h2>خوارزمية الهجرة الآلية للحقول Schema Migration</h2>
+        
+        <p>لضمان عدم حدوث خطأ عند تشغيل المشروع على بيئات خوادم جديدة، يتضمن الملف تعليمات تقوم بإنشاء وتحديث الحقول تلقائياً بدون الحاجة لتدخل يدوي.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// التحديث التلقائي للهيكل البرمجي لقاعدة البيانات
+@$conn->query("ALTER TABLE iapplications ADD COLUMN IF NOT EXISTS manager_notes TEXT DEFAULT NULL");
+@$conn->query("ALTER TABLE iuesrs ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255) DEFAULT NULL");
+@$conn->query("ALTER TABLE iuesrs ADD COLUMN IF NOT EXISTS test_results TEXT DEFAULT NULL");</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تستخدم هذه الجمل أمر <code>ALTER TABLE</code> مع خاصية <code>IF NOT EXISTS</code> لتفقد الجدول وإضافة العمود المطلوب (مثل ملاحظات المدير أو رابط الأفاتار) في حال عدم وجوده مسبقاً، مما يحمي المشروع من التوقف عند تفعيل ميزات جديدة.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>ALTER TABLE iapplications ADD COLUMN IF NOT EXISTS manager_notes TEXT DEFAULT NULL;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 4 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 3 من 30</span>
+        </div>
+        
+        <h1>الوحدة 3: إدارة الجلسات والمستخدمين (includes/header.php)</h1>
+        <h2>التحقق من حالة الدخول وجلب بيانات المستخدم الحالية</h2>
+        
+        <p>يقوم الهيدر بمنح الجلسة الأمنية وحفظ بيانات المتقدم أو المستخدم عبر صفحات المشروع وتفقد جلسة العمل.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// includes/header.php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once __DIR__ . '/../config/config.php';
+
+$header_user_name = 'مستخدم زائر';
+$header_user_email = 'زائر منصة SEAWORK';
+
+if (isset($_SESSION['user_id'])) {
+    $h_uid = (int)$_SESSION['user_id'];
+    $h_stmt = $conn->prepare("SELECT username, email, avatar_url, test_results FROM iuesrs WHERE user_id = ? LIMIT 1");
+    if ($h_stmt) {
+        $h_stmt->bind_param('i', $h_uid);
+        $h_stmt->execute();
+        // جلب البيانات وتخزينها في متغيرات الجلسة
+    }
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تبدأ الجلسة بواسطة <code>session_start()</code> بعد التأكد من عدم قيام صفحة أخرى ببدئها. يتم تنفيذ الجمل المجهزة Prepared Statements لقراءة بيانات الحساب الحالي بناءً على رقم المستخدم <code>user_id</code> المخزن بالجلسة لمنع ثغرات التلاعب بالأرقام.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT username, email, avatar_url, test_results FROM iuesrs WHERE user_id = ? LIMIT 1;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 5 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 4 من 30</span>
+        </div>
+        
+        <h1>الوحدة 4: واجهة المستخدم وتعيين الأفاتارات (includes/header.php)</h1>
+        <h2>محرك الأفاتارات المتطورة بطابع Vector 3D والقائمة الجانبية</h2>
+        
+        <p>توفر الواجهة الرئيسية هيدر تفاعلياً يستعرض صور الملف الشخصي الجذابة المضمنة بصيغة SVG وتوفير زر الخريطة التفاعلية للإنجازات.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// مصفوفة الأفاتارات الافتراضية بصيغة SVG Data-URI
+$avatar_preset_1 = "data:image/svg+xml;utf8,<svg ...></svg>";
+
+// عرض بطاقة الملف الشخصي بالهامبرجر
+<div class="sidebar-profile-card">
+    <div class="profile-avatar-wrap">
+        <img id="sidebarProfileAvatar" src="<?= htmlspecialchars($header_avatar_url, ENT_QUOTES, 'UTF-8') ?>">
+    </div>
+    <div class="profile-info-wrap">
+        <h3><?= htmlspecialchars($header_user_name, ENT_QUOTES, 'UTF-8') ?></h3>
+    </div>
+</div></pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تضمن التغطية البرمجية هنا طباعة اسم المستخدم وسيرته الشخصية بأمان كامل باستخدام الدالة <code>htmlspecialchars()</code> لمنع هجمات حقن النصوص البرمجية (XSS). وتوفر الأفاتارات رسوميات ثلاثية الأبعاد دون الحاجة لتحميل ملفات خارجية.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>UPDATE iuesrs SET avatar_url = ? WHERE user_id = ?;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 6 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 5 من 30</span>
+        </div>
+        
+        <h1>الوحدة 5: تذييل الصفحات وروابط التنقل (includes/footer.php)</h1>
+        <h2>بناء الفوتر الموحد وشروط الاستخدام وتحديثات الحقوق</h2>
+        
+        <p>يحتوي ملف الفوتر على الروابط السريعة، خريطة الموقع، وأدوات التنقل بين الصفحات بشكل استجابي وحفظ حقوق المنصة.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// includes/footer.php
+<footer class="site-footer">
+    <div class="footer-container">
+        <div class="footer-col">
+            <h3>عن منصة SEAWORK</h3>
+            <p>المنصة الأولى الموثوقة لربط الكفاءات وأصحاب الأعمال.</p>
+        </div>
+        <div class="footer-col">
+            <h3>روابط سريعة</h3>
+            <ul>
+                <li><a href="/main.php">الرئيسية</a></li>
+                <li><a href="/info.jobs.php">الوظائف</a></li>
+            </ul>
+        </div>
+    </div>
+</footer></pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            يتم تضمين هذا الملف في تذييل كافة الصفحات لتوحيد مظهر المنصة وتقليل تكرار الكود المكتوب (DRY Principle)، وتسهيل التحديث المستقبلي للروابط السياسية والتواصل.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - ملف واجهة وتذييل عام</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 7 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 6 من 30</span>
+        </div>
+        
+        <h1>الوحدة 6: الواجهة الرئيسية والإحصائيات الحية (main.php)</h1>
+        <h2>قسم الهيرو واستخراج الأرقام الإحصائية الديناميكية</h2>
+        
+        <p>تعتبر الصفحة الرئيسية الواجهة الأولى التي تستقبل الزائر، حيث تقوم بعرض الهيرو التفاعلي والأرقام الحية للوظائف الشاغرة والشركات.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// main.php
+// جلب إحصائيات الوظائف والشركات
+$total_jobs = 0;
+$res = $conn->query("SELECT COUNT(*) AS cnt FROM ijobs");
+if ($res && $row = $res->fetch_assoc()) {
+    $total_jobs = $row['cnt'];
+}
+
+<div class="statistics">
+    <div class="box">
+        <div class="stat-icon">💼</div>
+        <h2><?= $total_jobs ?>+</h2>
+        <p>وظيفة متاحة</p>
+    </div>
+</div></pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            يقوم الاستعلام بقراءة إجمالي الشواغر الفعلية من جدول <code>ijobs</code> وطباعتها مباشرة، مما يوفر مصداقية عالية للزائر عند قراءة إحصائيات الموقع.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT COUNT(*) AS cnt FROM ijobs;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 8 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 7 من 30</span>
+        </div>
+        
+        <h1>الوحدة 7: عرض أحدث الوظائف والمقالات (main.php)</h1>
+        <h2>استعلامات الترتيب والفلترة الشجرية للوظائف والأخبار</h2>
+        
+        <p>تقوم هذه الوحدة بجلب أحدث 6 شواغر وظيفية مضافة، بالإضافة إلى أحدث المقالات المنشورة بواسطة إدارة المنصة.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// جلب أحدث الوظائف
+$latest_jobs = [];
+$jobs_res = $conn->query("SELECT j.job_id, j.job_title, j.company_name, j.salary, j.location FROM ijobs AS j ORDER BY j.job_id DESC LIMIT 6");
+while ($row = $jobs_res->fetch_assoc()) {
+    $latest_jobs[] = $row;
+}
+
+// عرض شبكة الكروت المتجاوبة
+foreach ($latest_jobs as $job) {
+    echo '<div class="job-card-modern">' . htmlspecialchars($job['job_title']) . '</div>';
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تعتمد الشبكة على <code>ORDER BY job_id DESC LIMIT 6</code> لضمان ظهور الوظائف الحديثة أولاً، مع تحويلها إلى عناصر HTML تفاعلية تسمح للباحث بالضغط والتقديم المباشر.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT job_id, job_title, company_name, salary, location FROM ijobs ORDER BY job_id DESC LIMIT 6;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 9 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 8 من 30</span>
+        </div>
+        
+        <h1>الوحدة 8: قسم الأسئلة الشائعة والنشرة البريدية (main.php)</h1>
+        <h2>مكونات Accordion التفاعلية ومعالجة نماذج النشرات</h2>
+        
+        <p>تحتوي هذه الوحدة على نظام الأسئلة الشائعة التفاعلي وقسم الاشتراك بالنشرة البريدية لإرسال جديد الشواغر الوظيفية.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// مكون الأسئلة الشائعة FAQ Accordion
+function toggleFaq(btnElement) {
+    const item = btnElement.parentElement;
+    const isActive = item.classList.contains('active');
+    document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+    if(!isActive) item.classList.add('active');
+}
+
+// نموذج الاشتراك
+<form onsubmit="handleNewsletterSubmit(event)">
+    <input type="email" id="newsletterEmail" required>
+    <button type="submit">اشترك الآن ✨</button>
+</form></pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تتفاعل دالة JavaScript <code>toggleFaq</code> مع أحداث الضغط لفتح وإغلاق الإجابات بسلاسة ودون الحاجة لإعادة تحميل الصفحة، مما يثري تجربة المستخدم.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - تفاعل واجهة مستخدم محلي (Client-Side Interactivity)</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 10 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 9 من 30</span>
+        </div>
+        
+        <h1>الوحدة 9: محرك مساعد بلورال الذكي (plural_api.php)</h1>
+        <h2>معالجة الاستعلامات البرمجية والربط الخلفي بالخادم</h2>
+        
+        <p>ملف خلفي يعمل كواجهة API برمجية لتلقي أسئلة المستخدمين وتحليلها وإرجاع الإجابات المناسبة بصيغة JSON.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// plural_api.php
+header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/config/config.php';
+
+$raw_input = file_get_contents('php://input');
+$data = json_decode($raw_input, true);
+$question = trim($data['question'] ?? '');
+
+if (empty($question)) {
+    echo json_encode(['success' => false, 'message' => 'يرجى كتابة سؤال']);
+    exit;
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            يقرأ الملف بيانات JSON القادمة من الواجهة الأمامية عبر <code>php://input</code>. ثم يتم استخراج النص والتحقق من صحته قبل التوجه إلى محرك التحليل والبحث.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - معالجة مدخلات وتجهيز الطلب API Request Processing</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 11 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 10 من 30</span>
+        </div>
+        
+        <h1>الوحدة 10: محرك الاقتباس والبحث الشبكي (plural_api.php)</h1>
+        <h2>الاستعلام المباشر من الموسوعات والمصادر المفتوحة</h2>
+        
+        <p>يقوم المحرك بالاتصال عبر الإنترنت بقواعد المعرفة المفتوحة (Wikipedia API) لاستخراج ملخصات وافية واقتباسات دقيقة مع روابط المراجع.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">function fetch_web_citation($query_term) {
+    $clean_term = urlencode(trim($query_term));
+    $search_url = "https://ar.wikipedia.org/w/api.php?action=query&list=search&srsearch={$clean_term}&utf8=1&format=json&srlimit=1";
+    
+    $json_res = @file_get_contents($search_url);
+    if (!$json_res) return null;
+    
+    $search_data = json_decode($json_res, true);
+    // استخراج عنوان المقال ونص الملخص ورابط المرجع
+    return ['title' => $title, 'snippet' => $full_snippet, 'url' => $page_url];
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تتيح هذه الدالة للمساعد الإجابة على أي سؤال عام أو تقني غير موجود بدليل المشروع، مع توثيق المصدر برابط مقتبس ومباشر يمكن للمستخدم النقر عليه لمشاهدة المرجع.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - استعلام واجهات خارجية External HTTP API Citation</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 12 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 11 من 30</span>
+        </div>
+        
+        <h1>الوحدة 11: صفحة تصفح ومعلومات الوظائف (info.jobs.php)</h1>
+        <h2>استعلامات البحث المعقد والفلترة بالكلمات المفتاحية</h2>
+        
+        <p>تتيح هذه الصفحة للباحثين عن العمل تصفح كافة الوظائف الشاغرة والبحث بأسماء الوظائف أو المسميات المهنية.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// info.jobs.php
+$search_query = trim($_GET['search'] ?? '');
+$sql = "SELECT * FROM ijobs WHERE 1=1";
+
+if (!empty($search_query)) {
+    $sql .= " AND (job_title LIKE ? OR company_name LIKE ? OR location LIKE ?)";
+    $stmt = $conn->prepare($sql);
+    $term = "%" . $search_query . "%";
+    $stmt->bind_param("sss", $term, $term, $term);
+    $stmt->execute();
+    $result = $stmt->get_result();
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            يتم استخدام الاستعلامات المجهزة <code>LIKE ?</code> للبحث في مسمى الوظيفة والشركة والموقع، مما يضمن أمان البحث من ثغرات الحقن SQL Injection.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT * FROM ijobs WHERE job_title LIKE '%مطور%' OR company_name LIKE '%مطور%';</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 13 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 12 من 30</span>
+        </div>
+        
+        <h1>الوحدة 12: محرك التقديم على الوظائف (info.jobs.php)</h1>
+        <h2>معالجة نموذج الطلب وتخزين السيرة الذاتية في الخادم</h2>
+        
+        <p>عندما يضغط الباحث على زر التقديم، يتم رفع ملف السيرة الذاتية وحفظ بيانات الطلب في جدول <code>iapplications</code>.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// معالجة نموذج التقديم
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_job'])) {
+    $job_id = (int)$_POST['job_id'];
+    $user_id = (int)$_SESSION['user_id'];
+    
+    // رفع ملف الـ CV
+    $cv_file = $_FILES['cv_file'];
+    $ext = pathinfo($cv_file['name'], PATHINFO_EXTENSION);
+    $new_cv_name = "cv_" . time() . "_" . rand(1000,9999) . "." . $ext;
+    move_uploaded_file($cv_file['tmp_path'], "uploads/" . $new_cv_name);
+    
+    $ins = $conn->prepare("INSERT INTO iapplications (job_id, user_id, cv_path, status) VALUES (?, ?, ?, 'pending')");
+    $ins->bind_param("iis", $job_id, $user_id, $new_cv_name);
+    $ins->execute();
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تتأكد هذه الوحدة من تغيير اسم ملف السيرة الذاتية المرفوع إلى اسم فريد لمنع تداخل الملفات، وتعيين حالة الطلب المبدئية إلى <code>pending</code> (قيد المراجعة).
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>INSERT INTO iapplications (job_id, user_id, cv_path, status) VALUES (5, 12, 'cv_17258.pdf', 'pending');</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 14 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 13 من 30</span>
+        </div>
+        
+        <h1>الوحدة 13: منتدى النقاش وتضمين المقالات (show.php)</h1>
+        <h2>استخراج المنشورات والتضمين الآلي لفيديوهات يوتيوب</h2>
+        
+        <p>يحتوي ملف <code>show.php</code> على منصة النقاش والتبادل المعرفي بين المستشارين والباحثين مع دعم وسائط الفيديو والصور.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// دالة استخراج رابط التضمين لفيديوهات يوتيوب
+function get_youtube_embed_url($url): string {
+    if (preg_match('/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/))([\w-]{11})/', $url, $matches)) {
+        return 'https://www.youtube.com/embed/' . $matches[1];
+    }
+    return '';
+}
+
+// جلب المقالات المنشورة
+$posts_res = $conn->query("SELECT * FROM iposts ORDER BY post_id DESC");</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تستخدم الدالة التعبير النمطي Regular Expression لاستخلاص معرف الفيديو المكون من 11 حرفاً من أي رابط يوتيوب وتحويله إلى رابط تشغيل تفاعلي <code>iframe</code> داخل المقال.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT * FROM iposts WHERE (is_visible = 1 OR is_visible IS NULL) ORDER BY post_id DESC;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 15 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 14 من 30</span>
+        </div>
+        
+        <h1>الوحدة 14: نظام التفاعل مع المنشورات والردود (show.php)</h1>
+        <h2>تسجيل التعليقات والتحقق من صلاحية الناشر</h2>
+        
+        <p>تتيح هذه الوحدة للمستخدمين المسجلين إضافة ردود واستفسارات على المقالات المنشورة ومناقشتها.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// إضافة تعليق جديد على مقال
+if (isset($_POST['add_comment'])) {
+    $post_id = (int)$_POST['post_id'];
+    $comment_text = trim($_POST['comment_text']);
+    $author_name = $_SESSION['user_name'] ?? 'مستخدم';
+    
+    $stmt = $conn->prepare("INSERT INTO icomments (post_id, author, content) VALUES (?, ?, ?)");
+    $stmt->bind_param("iss", $post_id, $author_name, $comment_text);
+    $stmt->execute();
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            يتم ربط كل تعليق بالمعرف الخاص بالمقال <code>post_id</code> لتكوين شجرة تعليقات متناسقة أسفل كل خبر أو مقال تعليمي.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>INSERT INTO icomments (post_id, author, content) VALUES (3, 'أحمد علي', 'مقال رائع ومفيد جداً');</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 16 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 15 من 30</span>
+        </div>
+        
+        <h1>الوحدة 15: محرك الاختبارات العملية والتقنية (tests.php)</h1>
+        <h2>معمارية مصفوفات أسئلة التقييم المهارية</h2>
+        
+        <p>توفر صفحة <code>tests.php</code> بيئة اختبارات حقيقية لتقييم مهارات المتقدمين في مجالات البرمجة والإدارة والأمن السيبراني.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// مصفوفة الأسئلة والاختبارات المبرمجة
+const PRACTICAL_TESTS = {
+    web_dev: {
+        title: "اختبار تطوير الويب الشامل (Full-Stack)",
+        questions: [
+            {
+                q: "في معمارية REST API، أي من أفعال HTTP يُستخدم لتحديث عنصر قائم بالكامل؟",
+                options: ["GET", "POST", "PUT", "DELETE"],
+                ans: 2
+            }
+        ]
+    }
+};</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تخزن الكائنات والمصفوفات هيكلية الأسئلة والخيارات والإجابة الصحيحة (0-based Index) للتحقق الفوري من إجابات المستخدم في المتصفح.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - مصفوفات تقييم مهارية مدمجة (Interactive Quiz Engine)</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 17 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 16 من 30</span>
+        </div>
+        
+        <h1>الوحدة 16: خوارزمية احتساب نسبة الإتقان والحفظ (tests.php)</h1>
+        <h2>حساب النسبة المئوية ومزامنة النتائج مع قاعدة البيانات</h2>
+        
+        <p>عند إكمال الاختبار، تحسب الدالة البرمجية عدد الإجابات الصحيحة ونسبة الإتقان وتخزينها بصيغة JSON داخل حساب المستخدم.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// حساب النسبة المئوية وإرسال النتيجة للخادم
+const scorePercent = Math.round((correctAnswers / totalQuestions) * 100);
+
+fetch('/tests.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        action: 'save_test_result',
+        test_id: currentTestId,
+        score: scorePercent
+    })
+});</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تحول هذه الخوارزمية أداء المتقدم إلى نسبة مئوية دقيقة، ثم ترسل طلب AJAX لحفظ النتيجة في العمود <code>test_results</code> بالجدول <code>iuesrs</code> لتظهر في خريطة الإنجازات.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>UPDATE iuesrs SET test_results = ? WHERE user_id = ?;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 18 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 17 من 30</span>
+        </div>
+        
+        <h1>الوحدة 17: مصادقة وتسجيل دخول المستخدمين (login.php)</h1>
+        <h2>تشفير كلمات المرور والتحقق من الهوية Password Hashing</h2>
+        
+        <p>تتولى هذه الوحدة التحقق من بيانات الدخول المقترنة بالبريد الإلكتروني وتطبيق معايير التشفير الآمن.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// login.php - التحقق من كلمة السر المشفرة
+$stmt = $conn->prepare("SELECT user_id, username, password FROM iuesrs WHERE email = ? LIMIT 1");
+$stmt->bind_param("s", $email);
+$stmt->execute();
+$res = $stmt->get_result();
+
+if ($user = $res->fetch_assoc()) {
+    if (password_verify($password, $user['password'])) {
+        $_SESSION['user_id'] = $user['user_id'];
+        $_SESSION['user_name'] = $user['username'];
+        // توجيه المستخدم للرئيسية
+    }
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تستخدم الدالة <code>password_verify()</code> لمقارنة كلمة السر المدخلة مع التشفير المعتمد (Bcrypt) المخزن بقاعدة البيانات دون فك التشفير، مما يمنح أماناً مطلقاً للحسابات.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT user_id, username, password FROM iuesrs WHERE email = 'user@example.com' LIMIT 1;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 19 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 18 من 30</span>
+        </div>
+        
+        <h1>الوحدة 18: إنشاء حساب جديد وفحص التكرار (login.php)</h1>
+        <h2>تأكيد عدم تكرار البريد وتشفير البيانات الجديدة</h2>
+        
+        <p>تسمح هذه الاستمارة للباحثين الجدد بإنشاء حساب مجاني مع فحص آلي لمنع تكرار البريد الإلكتروني.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// إنشاء حساب جديد
+$check = $conn->prepare("SELECT user_id FROM iuesrs WHERE email = ?");
+$check->bind_param("s", $email);
+$check->execute();
+if ($check->get_result()->num_rows > 0) {
+    $error = "البريد الإلكتروني مستخدم بالفعل!";
+} else {
+    $hashed_pass = password_hash($password, PASSWORD_DEFAULT);
+    $ins = $conn->prepare("INSERT INTO iuesrs (username, email, password) VALUES (?, ?, ?)");
+    $ins->bind_param("sss", $username, $email, $hashed_pass);
+    $ins->execute();
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تضمن هذه الدالة خلو قاعدة البيانات من الحسابات المكررة عبر فحص البريد أولاً، ثم تشفير كلمة السر بواسطة <code>password_hash()</code> قبل التخزين.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>INSERT INTO iuesrs (username, email, password) VALUES ('أحمد', 'ahmed@mail.com', '$2y$10$e8...');</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 20 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 19 من 30</span>
+        </div>
+        
+        <h1>الوحدة 19: تحديث الملف الشخصي والأفاتار (update_profile.php)</h1>
+        <h2>معالجة رفع الصور الشخصية وزر اختيار الأفاتار</h2>
+        
+        <p>تتيح هذه الصفحة للمستخدم تعديل اسمه، بريده، وتغيير صورة بروفايله إما برفع صورة أو اختيار أفاتار تفاعلي.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// update_profile.php
+if (isset($_POST['update_avatar_preset'])) {
+    $avatar_url = trim($_POST['avatar_url']);
+    $user_id = (int)$_SESSION['user_id'];
+    
+    $up = $conn->prepare("UPDATE iuesrs SET avatar_url = ? WHERE user_id = ?");
+    $up->bind_param("si", $avatar_url, $user_id);
+    if ($up->execute()) {
+        $_SESSION['avatar_url'] = $avatar_url;
+        echo json_encode(['success' => true, 'message' => 'تم تحديث الصورة']);
+    }
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            يقوم هذا الكود بتحديث رابط الأفاتار بالجدول وإعادة تحديث متغير الجلسة <code>$_SESSION['avatar_url']</code> لتنعكس الصورة فوراً على كافة صفحات المشروع.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>UPDATE iuesrs SET avatar_url = 'data:image/svg+xml...' WHERE user_id = 4;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 21 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 20 من 30</span>
+        </div>
+        
+        <h1>الوحدة 20: لوحة تحكم مدير النظام (manger.php)</h1>
+        <h2>استعراض الإحصائيات الشاملة وإدارة الشواغر</h2>
+        
+        <p>تعتبر هذه اللوحة غرفة العمليات الخاصة بإدارة المنصة لمتابعة المتقدمين، الوظائف، والطلبات التجارية.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// manger.php - التحقق من الصلاحية وجلب الطلبات
+if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
+    header("Location: pass.php");
+    exit;
+}
+
+// جلب طلبات التوظيف المعلقة
+$apps_res = $conn->query("SELECT a.app_id, a.status, u.username, j.job_title FROM iapplications a JOIN iuesrs u ON u.user_id = a.user_id JOIN ijobs j ON j.job_id = a.job_id ORDER BY a.app_id DESC");</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تتحقق الصفحة أولاً من وجود الصلاحية الإدارية عبر <code>$_SESSION['is_admin']</code>. ثم تنفذ استعلام ربط جداول معقد (JOIN) لاستخراج بيانات الطلبات مع أسماء المتقدمين وعناوين الوظائف.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT a.app_id, a.status, u.username, j.job_title FROM iapplications a JOIN iuesrs u ON u.user_id = a.user_id JOIN ijobs j ON j.job_id = a.job_id;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 22 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 21 من 30</span>
+        </div>
+        
+        <h1>الوحدة 21: مراجعة المتقدمين وإضافة الملاحظات (manger.php)</h1>
+        <h2>اتخاذ قرار القبول والرفض وتوجيه التعليمات للمتقدم</h2>
+        
+        <p>تسمح هذه الوحدة لمدير النظام بتغيير حالة الطلب من قيد المراجعة إلى (مقبول / غير مقبول) مع كتابة ملاحظات وتوجيهات للقبول.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// تحديث حالة الطلب وملاحظات المدير
+if (isset($_POST['update_app_status'])) {
+    $app_id = (int)$_POST['app_id'];
+    $status = $_POST['status']; // accepted OR rejected
+    $notes = trim($_POST['manager_notes']);
+    
+    $up = $conn->prepare("UPDATE iapplications SET status = ?, manager_notes = ? WHERE app_id = ?");
+    $up->bind_param("ssi", $status, $notes, $app_id);
+    $up->execute();
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            عند حفظ قرار القبول مع التعليمات، تظهر للمتقدم بطاقة قبول خضراء فاخرة في أعلا صفحته الرئيسية تتضمن الملاحظات المكتوبة بدقة من مدير النظام.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>UPDATE iapplications SET status = 'accepted', manager_notes = 'يرجى الحضور للمقابلة يوم الأحد' WHERE app_id = 8;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 23 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 22 من 30</span>
+        </div>
+        
+        <h1>الوحدة 22: إدارة النشرات واللافتات الإعلانية (manger.php)</h1>
+        <h2>إصدار التنبيهات والأشرطة التفاعلية العليا</h2>
+        
+        <p>تمكن المدير من نشر وتعديل لافتات الإعلانات التوعوية والتنبيهات التي تظهر أعلى الصفحة الرئيسية لكافة الزوار.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// نشر إعلان جديد
+if (isset($_POST['save_announcement'])) {
+    $title = trim($_POST['ann_title']);
+    $content = trim($_POST['ann_content']);
+    $badge = trim($_POST['badge_text']);
+    
+    $ins = $conn->prepare("INSERT INTO iannouncements (title, content, badge_text, is_active) VALUES (?, ?, ?, 1)");
+    $ins->bind_param("sss", $title, $content, $badge);
+    $ins->execute();
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تخزن البيانات في جدول <code>iannouncements</code> مع تفعيل خاصية <code>is_active = 1</code> لتظهر اللافتة بألوانها وعناوينها فورياً للعملاء والباحثين.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>INSERT INTO iannouncements (title, content, badge_text, is_active) VALUES ('تنبيه هام', 'تم فتح التقديم', 'جديد', 1);</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 24 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 23 من 30</span>
+        </div>
+        
+        <h1>الوحدة 23: بوابة حماية مدير النظام (pass.php)</h1>
+        <h2>نظام التحقق والحماية الخاصة بالدخول الإداري</h2>
+        
+        <p>تعتبر صفحة <code>pass.php</code> البوابة الأمنية المشددة لدخول مدير النظام، حيث تمنع أي وصول غير مصرح للوحة التحكم.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// pass.php - التحقق من كلمة مرور الإدارة
+$admin_pass_hash = '$2y$10$...'; // كلمة السر المشفرة الخاصة بالمدير
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $input_pass = $_POST['admin_password'] ?? '';
+    if (password_verify($input_pass, $admin_pass_hash)) {
+        $_SESSION['is_admin'] = true;
+        header("Location: manger.php");
+        exit;
+    } else {
+        $error = "كلمة المرور غير صحيحة!";
+    }
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تحمي هذه الصفحة كافة العمليات الإدارية عبر التأكد من كلمة المرور المشفرة قبل منح متغير الجلسة الإدارية <code>$_SESSION['is_admin'] = true</code>.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - مصادقة وتأمين جلسة النظام (Admin Security Gateway)</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 25 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 24 من 30</span>
+        </div>
+        
+        <h1>الوحدة 24: تسجيل البيوت التجارية والشركات (sales1.php)</h1>
+        <h2>استمارة انضمام الشركات وتوثيق السجل التجاري</h2>
+        
+        <p>تتيح هذه الصفحة لأصحاب المؤسسات والشركات تسجيل حسابات تجارية وطلب إضافة شواغرهم الوظيفية برسم رسمي.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// sales1.php - تسجيل شركة جديدة
+if (isset($_POST['register_company'])) {
+    $company_name = trim($_POST['company_name']);
+    $cr_number = trim($_POST['cr_number']); // رقم السجل التجاري
+    $email = trim($_POST['email']);
+    
+    $ins = $conn->prepare("INSERT INTO icompany_registration (company_name, cr_number, email) VALUES (?, ?, ?)");
+    $ins->bind_param("sss", $company_name, $cr_number, $email);
+    $ins->execute();
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تقوم هذه الاستمارة بتوثيق اسم المؤسسة ورقم سجلها التجاري بالجدول <code>icompany_registration</code> لمراجعتها وتوثيقها من قبل إدارة الموقع.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>INSERT INTO icompany_registration (company_name, cr_number, email) VALUES ('شركة التقنية', '10109988', 'info@tech.com');</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 26 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 25 من 30</span>
+        </div>
+        
+        <h1>الوحدة 25: التنزيل الآمن لوثائق الشركات (download_company_document.php)</h1>
+        <h2>فحص الصلاحيات والتحميل الآمن للمستندات</h2>
+        
+        <p>ملف مسؤول عن قراءة وتنزيل الوثائق الرسمية والمستندات المرفقة للشركات بشكل آمن يمنع التطفل المباشر على المجلدات.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// download_company_document.php
+$file_id = (int)$_GET['id'];
+$stmt = $conn->prepare("SELECT doc_path, file_name FROM icompany_docs WHERE id = ?");
+$stmt->bind_param("i", $file_id);
+$stmt->execute();
+$res = $stmt->get_result();
+
+if ($doc = $res->fetch_assoc()) {
+    $full_path = __DIR__ . "/uploads/docs/" . $doc['doc_path'];
+    if (file_exists($full_path)) {
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . $doc['file_name'] . '"');
+        readfile($full_path);
+        exit;
+    }
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            يستخدم الكود رؤوس HTTP هيدر <code>header('Content-Disposition: attachment')</code> لإجبار المتصفح على تنزيل الملف بأمان دون كشف المسار المباشر للملفات على الخادم.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT doc_path, file_name FROM icompany_docs WHERE id = 12;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 27 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 26 من 30</span>
+        </div>
+        
+        <h1>الوحدة 26: تصدير التقارير الإدارية (export.php)</h1>
+        <h2>توليد ملفات CSV و Excel المجدولة للبيانات</h2>
+        
+        <p>تتيح هذه الصفحة لمدير النظام تصدير كشوفات المتقدمين والشركات والوظائف الشاغرة في ملفات مجدولة لاستخدامها في التحليل.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// export.php - تصدير بيانات الوظائف لـ CSV
+header('Content-Type: text/csv; charset=utf-8');
+header('Content-Disposition: attachment; filename=jobs_report.csv');
+
+$output = fopen('php://output', 'w');
+fputcsv($output, array('رقم الوظيفة', 'عنوان الوظيفة', 'اسم الشركة', 'الراتب', 'الموقع'));
+
+$rows = $conn->query("SELECT job_id, job_title, company_name, salary, location FROM ijobs");
+while ($row = $rows->fetch_assoc()) {
+    fputcsv($output, $row);
+}
+fclose($output);</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تقوم الدالة <code>fputcsv()</code> بتحويل سجلات قاعدة البيانات المرجعة إلى صفوف مجدولة متوافقة مع برنامج Microsoft Excel لطباعتها وتداولها.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>SELECT job_id, job_title, company_name, salary, location FROM ijobs;</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 28 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 27 من 30</span>
+        </div>
+        
+        <h1>الوحدة 27: محرك الـ Service Worker والتجاوب الشبكي (sw.js)</h1>
+        <h2>استراتيجية الكاش Network-First لدعم العمل والتجاوب</h2>
+        
+        <p>يتولى ملف JavaScript هذا إدارة التخزين المؤقت وحفظ الملفات الأساسية لمنع مشكلة تقديم النسخ القديمة للهواتف.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// sw.js - النسخة Muted v2.0
+const CACHE_NAME = 'seawork-app-v2';
+
+self.addEventListener('fetch', (event) => {
+    event.respondWith(
+        fetch(event.request)
+            .then((networkResponse) => {
+                // حفظ النسخة الحديثة بالكاش
+                return networkResponse;
+            })
+            .catch(() => caches.match(event.request))
+    );
+});</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تضمن استراتيجية الشبكة أولاً <code>Network-First</code> محاولة جلب أحدث التعديلات والتنسيقات من الخادم أولاً، وتعتمد على الكاش المخزن فقط عند انقطاع الشبكة بالكامل.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - ملف خدمة وتخزين مؤقت PWA Service Worker</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 29 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 28 من 30</span>
+        </div>
+        
+        <h1>الوحدة 28: إعدادات التطبيق التقني PWA (manifest.json)</h1>
+        <h2>تحديد الهوية البصرية وأيقونات الشاشة للهواتف الذكية</h2>
+        
+        <p>يحدد هذا الملف معايير تحويل موقع الويب إلى تطبيق هاتف تثبيتي يمكن إضافته للشاشة الرئيسية.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">{
+  "short_name": "SEAWORK",
+  "name": "SEAWORK - منصة التوظيف والأعمال الأولى",
+  "icons": [
+    {
+      "src": "/frontend/images/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    }
+  ],
+  "start_url": "/main.php",
+  "background_color": "#0f2027",
+  "theme_color": "#00c6ff",
+  "display": "standalone"
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تتيح الخاصية <code>display: standalone</code> فتح المنصة كتطبيق مستقل بدون شريط أدرس المتصفح العلوي، مما يمنح تجربة تطبيقات الهواتف الأصلية (Native App Experience).
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - ملف إعدادات وصفية وتطبيق PWA Standard Manifest</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 30 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 29 من 30</span>
+        </div>
+        
+        <h1>الوحدة 29: نظام التنسيقات الاستجابية الموحد (frontend/css/job.css)</h1>
+        <h2>تنسيقات الشاشات الصغرى والميديا كويري Media Queries</h2>
+        
+        <p>يحتوي هذا الملف على أكثر من 4,300 سطر تنسيقي يضمن التجاوب المرن لجميع الشاشات والهواتف الذكية (iOS & Android).</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">/* frontend/css/job.css */
+@media (max-width: 768px) {
+    .jobs-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .statistics, .categories-container .cards {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    html, body {
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+    }
+}</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تفرض هذه القواعد على المتصفحات الصغيرة تحويل الشبكات العريضة إلى صفوف طولية مرنة ومنع التمرير الأفقي <code>overflow-x: hidden</code> لراحة استخدام الإبهام.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>N/A - قواعد وتصميم مرئي استجابي Design System CSS</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 31 من 32</div>
+    </div>
+    
+    <div class="page">
+        <div class="header-bar">
+            <span>دليل أكواد مشروع منصة SEAWORK - الشرح التفصيلي</span>
+            <span class="unit-badge">الوحدة 30 من 30</span>
+        </div>
+        
+        <h1>الوحدة 30: الحماية المعمارية والتوصيات المستقبلية</h1>
+        <h2>تحصين الأكواد ضد ثغرات SQLi و XSS وأمن البيانات</h2>
+        
+        <p>تستعرض هذه الوحدة الختامية معايير الأمان المطبقة في المشروع والخطوات المستقبلية الموصى بها للارتقاء بالمنصة.</p>
+        
+        <h3>💻 كود البناء البرمجي (PHP / HTML):</h3>
+        <div class="code-block">
+            <pre style="margin:0; white-space:pre-wrap;">// نمط الأمان المحصن المستخدم بالمشروع
+// 1. الحماية من حقن الاستعلامات SQL Injection عبر Prepared Statements
+$stmt = $conn->prepare("SELECT * FROM iuesrs WHERE user_id = ?");
+$stmt->bind_param("i", $uid);
+
+// 2. الحماية من ثغرات XSS Cross-Site Scripting
+echo htmlspecialchars($user_input, ENT_QUOTES, 'UTF-8');
+
+// 3. التشفير القوي لكلمات المرور
+$hash = password_hash($password, PASSWORD_DEFAULT);</pre>
+        </div>
+        
+        <h3>🔍 الشرح والتوضيح الهندسي المبسط:</h3>
+        <div class="info-box">
+            تضمن هذه التدابير الأمنية الثلاثية الحماية الكاملة لبيانات المستخدمين والشركات، وتضع المشروع في مصاف المنصات التجارية الموثوقة والجاهزة للإطلاق النهائي.
+        </div>
+        
+        <h3>🗄️ استعلام قاعدة البيانات المرتبط (SQL / PLSQL Query):</h3>
+        <div class="sql-box">
+            <code>RECOMMENDED: CREATE INDEX idx_job_title ON ijobs(job_title);</code>
+        </div>
+        
+        <div class="footer-page-num">صفحة 32 من 32</div>
+    </div>
+    
+</body>
+</html>
