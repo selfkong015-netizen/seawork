@@ -5,11 +5,18 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-$servername = getenv('DB_HOST') ?: '127.0.0.1';
-$db_username = getenv('DB_USERNAME') ?: 'root';
-$db_password = getenv('DB_PASSWORD') ?: '';
-$dbname = getenv('DB_DATABASE') ?: 'seawork_db';
-$db_port = (int)(getenv('DB_PORT') ?: 3306);
+$hosting_config = [];
+$hosting_config_path = __DIR__ . '/local.php';
+if (is_file($hosting_config_path)) {
+    $hosting_config = require $hosting_config_path;
+    if (!is_array($hosting_config)) $hosting_config = [];
+}
+
+$servername = $hosting_config['DB_HOST'] ?? (getenv('DB_HOST') ?: '127.0.0.1');
+$db_username = $hosting_config['DB_USERNAME'] ?? (getenv('DB_USERNAME') ?: 'root');
+$db_password = $hosting_config['DB_PASSWORD'] ?? (getenv('DB_PASSWORD') ?: '');
+$dbname = $hosting_config['DB_DATABASE'] ?? (getenv('DB_DATABASE') ?: 'seawork_db');
+$db_port = (int)($hosting_config['DB_PORT'] ?? (getenv('DB_PORT') ?: 3306));
 
 mysqli_report(MYSQLI_REPORT_OFF);
 $conn = new mysqli($servername, $db_username, $db_password, $dbname, $db_port);
