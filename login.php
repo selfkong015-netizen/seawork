@@ -55,9 +55,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($adm_stmt) {
                 $adm_stmt->bind_param("ss", $login_identifier, $login_identifier);
                 if ($adm_stmt->execute()) {
-                    $adm_res = $adm_stmt->get_result();
-                    if ($adm_res && $adm_res->num_rows === 1) {
-                        $admin_data = $adm_res->fetch_assoc();
+                    // Use store_result/bind_result for compatibility with hosts without mysqlnd/get_result.
+                    $adm_stmt->store_result();
+                    if ($adm_stmt->num_rows === 1) {
+                        $admin_id = 0;
+                        $admin_username = "";
+                        $admin_email = "";
+                        $admin_password = "";
+                        $admin_is_main = 0;
+                        $adm_stmt->bind_result($admin_id, $admin_username, $admin_email, $admin_password, $admin_is_main);
+                        $adm_stmt->fetch();
+                        $admin_data = [
+                            "admin_id" => $admin_id,
+                            "username" => $admin_username,
+                            "email" => $admin_email,
+                            "password" => $admin_password,
+                            "is_main" => $admin_is_main,
+                        ];
                         $admin_pass = $admin_data["password"] ?? "";
 
                         $is_pass_valid = false;
@@ -351,7 +365,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الحساب | SEAWORK</title>
 
-    <link rel="stylesheet" href="/frontend/css/job.css?v=2.0">
+    <link rel="stylesheet" href="/frontend/css/job.css?v=2.1">
 
     <style>
         .account-page { min-height: calc(100vh - 150px); display:flex; justify-content:center; align-items:center; padding:40px 20px; }

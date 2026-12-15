@@ -76,8 +76,10 @@ function toggleTheme() {
 // تشغيل الوضع المحفوظ فور تحميل الصفحة
 document.addEventListener('DOMContentLoaded', () => {
   const savedTheme = localStorage.getItem('theme');
-  if (savedTheme === 'light') {
+  // الوضع الفاتح هو الافتراضي، مع احترام اختيار المستخدم المحفوظ
+  if (savedTheme !== 'dark') {
     document.body.classList.add('light-mode');
+    if (!savedTheme) localStorage.setItem('theme', 'light');
   }
 });
 // نظام تغيير اللغة البسيط

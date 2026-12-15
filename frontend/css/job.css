@@ -1529,7 +1529,7 @@ body.light-mode .forum-container,
 body.light-mode .sales-form,
 body.light-mode .login-container {
     background: #ffffff !important;
-    color: #f1aa62 !important;
+    color: #2d2118 !important;
     border: 1px solid #d8c8b8 !important;
     box-shadow: 0 6px 20px rgba(90, 60, 35, 0.07) !important;
 }
@@ -1546,18 +1546,17 @@ body.light-mode .manager-title,
 body.light-mode .jobs-menu h2,
 body.light-mode .detail-card h3,
 body.light-mode .hero h1 {
-    color: #ff6a00 !important;
+    color: #5d3d22 !important;
     font-weight: 800 !important;
 }
 
 /* النصوص والفقرات في الوضع المضيء */
 body.light-mode p,
-body.light-mode div,
 body.light-mode li,
 body.light-mode label,
 body.light-mode .manager-login label,
 body.light-mode .manager-form label {
-    color: #f3a66b !important;
+    color: #2d2118 !important;
 }
 
 body.light-mode .small-muted,
@@ -4551,4 +4550,51 @@ html, body {
     .partner-badge {
         flex: 1 1 100% !important;
     }
-}
+}
+
+
+/* طبقة التباين النهائية للوضع الفاتح — يجب أن تبقى في نهاية الملف */
+body.light-mode {
+    color: #2d2118 !important;
+}
+body.light-mode main,
+body.light-mode .main,
+body.light-mode .main-content,
+body.light-mode .content,
+body.light-mode section,
+body.light-mode article {
+    color: #2d2118;
+}
+body.light-mode main p,
+body.light-mode main li,
+body.light-mode main label,
+body.light-mode main span:not(.badge):not(.icon),
+body.light-mode .main p,
+body.light-mode .main li,
+body.light-mode .main label {
+    color: #2d2118 !important;
+}
+body.light-mode main h1,
+body.light-mode main h2,
+body.light-mode main h3,
+body.light-mode main h4,
+body.light-mode main h5,
+body.light-mode main h6 {
+    color: #5d3d22 !important;
+}
+body.light-mode .muted,
+body.light-mode .text-muted,
+body.light-mode small,
+body.light-mode .small-muted,
+body.light-mode .detail-label {
+    color: #66462c !important;
+}
+body.light-mode input::placeholder,
+body.light-mode textarea::placeholder {
+    color: #6b5847 !important;
+    opacity: 1;
+}
+body.light-mode code,
+body.light-mode pre {
+    color: #2d2118 !important;
+}

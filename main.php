@@ -213,7 +213,7 @@ if ($posts_res) {
         }
     </script>
 
-    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.0">
+    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.1">
 
     <style>
         .application-result { width:90%; max-width:900px; margin:25px auto; padding:25px; border-radius:15px; text-align:center; box-sizing:border-box; animation:resultAppear .5s ease; }

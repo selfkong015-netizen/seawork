@@ -315,7 +315,7 @@ if ($result) {
     </script>
     <?php endif; ?>
 
-    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.0">
+    <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.1">
 
     <style>
         .apply-message {

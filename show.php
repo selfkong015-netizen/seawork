@@ -187,7 +187,7 @@ $result = $conn->query(
 
     <title>منتدى الوظائف والمقالات - SEAWORK</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/frontend/css/job.css?v=2.0">
+    <link rel="stylesheet" href="/frontend/css/job.css?v=2.1">
 
     <style>
         /* =========================================================

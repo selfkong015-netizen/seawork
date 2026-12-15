@@ -11,7 +11,7 @@ require_once __DIR__ . '/config/config.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الاختبارات العملية والمهارية | منصة SEAWORK</title>
     <meta name="description" content="اختبر مهاراتك العملية والتقنية والإدارية واصل إلى نسبة إتقانك وشاراتك التفاعلية في منصة SEAWORK">
-    <link rel="stylesheet" href="/frontend/css/job.css?v=2.0">
+    <link rel="stylesheet" href="/frontend/css/job.css?v=2.1">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
 </head>
 <body class="seawork-tests-page">

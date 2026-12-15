@@ -12,6 +12,7 @@ function manager_h($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
+if (!function_exists('attachment_url')) {
 function attachment_url($value): string {
     $value = trim((string)$value);
     if ($value === '') return '';
@@ -31,7 +32,9 @@ function attachment_url($value): string {
     /* CV قديم مخزن كاسم ملف فقط في iusers */
     return 'uploads/' . $value;
 }
+}
 
+if (!function_exists('get_youtube_embed_url')) {
 function get_youtube_embed_url($url): string {
     $url = trim((string)$url);
     if ($url === '') return '';
@@ -39,6 +42,7 @@ function get_youtube_embed_url($url): string {
         return 'https://www.youtube.com/embed/' . $matches[1];
     }
     return '';
+}
 }
 
 /* =========================================================
@@ -320,12 +324,31 @@ $current_admin_row = null;
 
 if ($is_manager) {
     $cur_login = $_SESSION['manager_login'] ?? '';
-    $p_stmt = $conn->prepare("SELECT * FROM iadmins WHERE username = ? OR email = ? LIMIT 1");
+    $p_stmt = $conn->prepare("SELECT admin_id, username, email, password, is_main, perm_applications, perm_users, perm_companies, perm_jobs, perm_posts, perm_export_backup, perm_admins, perm_accounting, perm_hr, terms_text, office_name, license_no, phone, city, address, bio, bank_name, iban, office_logo FROM iadmins WHERE username = ? OR email = ? LIMIT 1");
     if ($p_stmt) {
         $p_stmt->bind_param('ss', $cur_login, $cur_login);
         $p_stmt->execute();
-        $p_res = $p_stmt->get_result();
-        if ($p_res && $p_row = $p_res->fetch_assoc()) {
+        $p_stmt->store_result();
+        if ($p_stmt->num_rows === 1) {
+            $p_admin_id = 0; $p_username = ''; $p_email = ''; $p_password = ''; $p_is_main = 0;
+            $p_perm_applications = 1; $p_perm_users = 1; $p_perm_companies = 1; $p_perm_jobs = 1;
+            $p_perm_posts = 1; $p_perm_export_backup = 1; $p_perm_admins = 1; $p_perm_accounting = 1; $p_perm_hr = 1;
+            $p_terms_text = null; $p_office_name = null; $p_license_no = null; $p_phone = null; $p_city = null;
+            $p_address = null; $p_bio = null; $p_bank_name = null; $p_iban = null; $p_office_logo = null;
+            $p_stmt->bind_result(
+                $p_admin_id, $p_username, $p_email, $p_password, $p_is_main,
+                $p_perm_applications, $p_perm_users, $p_perm_companies, $p_perm_jobs,
+                $p_perm_posts, $p_perm_export_backup, $p_perm_admins, $p_perm_accounting,
+                $p_perm_hr, $p_terms_text, $p_office_name, $p_license_no, $p_phone,
+                $p_city, $p_address, $p_bio, $p_bank_name, $p_iban, $p_office_logo
+            );
+            $p_stmt->fetch();
+            $p_row = [
+                'admin_id'=>$p_admin_id, 'username'=>$p_username, 'email'=>$p_email, 'password'=>$p_password, 'is_main'=>$p_is_main,
+                'perm_applications'=>$p_perm_applications, 'perm_users'=>$p_perm_users, 'perm_companies'=>$p_perm_companies, 'perm_jobs'=>$p_perm_jobs,
+                'perm_posts'=>$p_perm_posts, 'perm_export_backup'=>$p_perm_export_backup, 'perm_admins'=>$p_perm_admins, 'perm_accounting'=>$p_perm_accounting, 'perm_hr'=>$p_perm_hr,
+                'terms_text'=>$p_terms_text, 'office_name'=>$p_office_name, 'license_no'=>$p_license_no, 'phone'=>$p_phone, 'city'=>$p_city, 'address'=>$p_address, 'bio'=>$p_bio, 'bank_name'=>$p_bank_name, 'iban'=>$p_iban, 'office_logo'=>$p_office_logo
+            ];
             $current_admin_row = $p_row;
             $current_admin_id = (int)$p_row['admin_id'];
             $is_main_admin = (int)($p_row['is_main'] ?? 0) === 1;
@@ -1559,8 +1582,15 @@ if ($is_manager) {
     if ($bj_res) {
         $bj_res->bind_param('i', $current_admin_id);
         $bj_res->execute();
-        $bj_result2 = $bj_res->get_result();
-        while ($row = $bj_result2->fetch_assoc()) { $broker_jobs[] = $row; }
+        $bj_res->store_result();
+        $bj_job_id = 0; $bj_title = ''; $bj_company = ''; $bj_salary = ''; $bj_location = ''; $bj_description = '';
+        $bj_res->bind_result($bj_job_id, $bj_title, $bj_company, $bj_salary, $bj_location, $bj_description);
+        while ($bj_res->fetch()) {
+            $broker_jobs[] = [
+                'job_id' => $bj_job_id, 'job_title' => $bj_title, 'company_name' => $bj_company,
+                'salary' => $bj_salary, 'location' => $bj_location, 'description' => $bj_description
+            ];
+        }
         $bj_res->close();
     }
 
@@ -1590,8 +1620,7 @@ if ($is_manager) {
     if ($is_main_admin) {
         $cm_res = $conn->query("SELECT c.*, a.username AS admin_name FROM icommissions c LEFT JOIN iadmins a ON a.admin_id=c.admin_id ORDER BY c.due_date ASC");
     } else {
-        $cm_res = $conn->prepare("SELECT c.*, a.username AS admin_name FROM icommissions c LEFT JOIN iadmins a ON a.admin_id=c.admin_id WHERE c.admin_id=? ORDER BY c.due_date ASC");
-        if ($cm_res) { $cm_res->bind_param('i', $current_admin_id); $cm_res->execute(); $cm_res = $cm_res->get_result(); }
+        $cm_res = $conn->query("SELECT c.*, a.username AS admin_name FROM icommissions c LEFT JOIN iadmins a ON a.admin_id=c.admin_id WHERE c.admin_id=" . (int)$current_admin_id . " ORDER BY c.due_date ASC");
     }
     if ($cm_res) {
         while ($row = $cm_res->fetch_assoc()) {
@@ -1612,7 +1641,7 @@ if ($is_manager) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مدير النظام | SEAWORK</title>
-    <link rel="stylesheet" href="/frontend/css/job.css?v=2.0">
+    <link rel="stylesheet" href="/frontend/css/job.css?v=2.1">
     <link rel="stylesheet" href="/frontend/css/enterprise-admin.css?v=1.0">
     <style>
         .manager-wrap{width:94%;max-width:1250px;margin:30px auto;padding:25px;background:rgba(17,28,51,.96);border-radius:15px;border-top:4px solid #4db8ff;box-shadow:0 15px 40px rgba(0,0,0,.35)}
