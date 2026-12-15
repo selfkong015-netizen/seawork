@@ -73,15 +73,22 @@ function toggleTheme() {
   localStorage.setItem('theme', isLight ? 'light' : 'dark');
 }
 
-// تشغيل الوضع المحفوظ فور تحميل الصفحة
-document.addEventListener('DOMContentLoaded', () => {
+// تشغيل الوضع المحفوظ فور تحميل الصفحة، حتى لو تم تحميل هذا الملف بعد DOMContentLoaded
+function applySavedTheme() {
   const savedTheme = localStorage.getItem('theme');
   // الوضع الفاتح هو الافتراضي، مع احترام اختيار المستخدم المحفوظ
   if (savedTheme !== 'dark') {
+    document.documentElement.classList.add('light-mode');
     document.body.classList.add('light-mode');
     if (!savedTheme) localStorage.setItem('theme', 'light');
+  } else {
+    document.documentElement.classList.remove('light-mode');
+    document.body.classList.remove('light-mode');
   }
-});
+}
+
+applySavedTheme();
+document.addEventListener('DOMContentLoaded', applySavedTheme);
 // نظام تغيير اللغة البسيط
 const translations = {
     en: {
