@@ -6,7 +6,7 @@
 
 - `schema_version`: 1.0
 - `project_name`: SEAWORK
-- `last_updated`: 2026-12-16T18:20:00+03:00
+- `last_updated`: 2026-12-16T18:35:00+03:00
 - `updated_by`: Manus session
 - `canonical_repository`: GitHub `selfkong015-netizen/seawork`
 - `branch`: main
@@ -16,11 +16,12 @@
 
 - **Goal:** Modernize SEAWORK user-facing mobile interfaces into a cohesive app-like experience while maintaining the PHP platform and portable project continuity; resolve the audited defects in phases and verify them in an isolated environment.
 - **In scope:** Mobile-first UI, navigation, home, jobs, forum, tests, login/account, manager screens, permissions, uploads, exports, database compatibility, responsive behavior, accessibility, visual/browser verification, and later additions explicitly provided by the user. Preserve the light theme and readability.
-- **Out of scope:** Production database/data access, storing credentials, and production deployment. The user explicitly authorized committing and pushing the accumulated project changes to `main` on 2026-12-16; that authorization does not permit a production deployment.
+- **Out of scope:** Reading production data or placing credentials in Git. On 2026-12-16 18:24, the user explicitly authorized implementing Google OAuth, merging/pushing the changes, and deploying them to InfinityFree; deployment still requires Google OAuth client setup and hosting access. Never store or request a Google password.
 
 ## Current state
 
 - **Status:** in-progress
+- **Latest request (2026-12-16 18:24+03):** add Google account sign-in and linking for existing SEAWORK accounts, push the implementation, and deploy to InfinityFree. Google password collection is not possible or appropriate; use OAuth/OIDC. Implementation is staged for review locally; live Google credentials and hosting authentication are unavailable in this session. The prior InfinityFree note records an expired File Manager login.
 - **Verified summary (2026-12-16 18:20+03):** Starting local and remote `main` were both `55641b22305a2dd0d147b6c5d5a49228e71f3ef6`; commit `7423486` was created and successfully pushed to GitHub `main`. This round changed password compatibility, the MariaDB compatibility migration and both schema snapshots, and QA/continuity. A compare-and-swap legacy-password hash upgrade was tested directly and over HTTP with synthetic users; the migration applied twice to isolated synthetic DB `seawork_preview_20261216`; accounting/HR workflows completed through a balanced payroll journal entry. The 46-finding ledger records all nine previously open items as locally closed/verified. Actual production schema remains unknown; no production settings/data were used and no production deployment occurred.
 - **Assumptions:** The actual production schema and external migrations are unknown. Findings that depend on them remain conditional for production, even where the bundled schema demonstrably fails locally.
 
@@ -42,31 +43,34 @@
 | 2026-12-16 | Applied responsive professional UI refresh, added animated abstract SVG, corrected hero contrast and prevented duplicate forum script loading | `frontend/css/experience-refresh.css`, `frontend/images/professional-motion.svg`, `main.php`, `includes/header.php`, `show.php` | PHP 8.3 lint, CSS/SVG checks, Chromium 1365×900 and 390×844 across five pages; all 200, no horizontal overflow, zero final page errors, reduced motion honored; preview link below | Local only; temporary preview uses synthetic MariaDB and no production data |
 | 2026-12-16 | Corrected low-contrast footer/legal links and affected hero/CTA links; verified footer policy destinations and refreshed QA ledger | `frontend/css/contrast-overrides.css`, `includes/header.php`, `includes/footer.php`, `policies.php`, QA report | Contrast minima: footer/legal 5.66:1, hero 7.94:1, CTA 4.85:1; five routes at 1365×900 and 390×844 all HTTP 200 without overflow or page errors; migration applied to disposable synthetic schema | Commit `e328927` pushed to `main`; screenshots remain local; no production deployment |
 | 2026-12-16 | Closed/verified the nine remaining QA findings locally: atomic one-time legacy-password hash upgrade; email validation/storage at 254; verified center-link `aria-current=location`; accounting and HR compatibility tables and fields | `modules/password_compat.php`, `login.php`, `manger.php`, `database/migrations/20261216_core_schema_compatibility.sql`, `schema.sql`, `database/schema.sql`, QA ledger | Password login HTTP 302 then hash verification; MariaDB migration applied twice to synthetic preview; 10 required tables, fields and payroll accounts verified; employee/attendance/payroll journal balanced; PHP/JS lint and preview HTTP checks passed; synthetic test rows cleaned | Commit `7423486` pushed to GitHub `main`; no production schema verification or deployment |
+| 2026-12-16 | Began Google OAuth/OIDC sign-in, Google account linking for authenticated users, and deployment preparation | `google_oauth.php`, `login.php`, `database/migrations/20261216_google_oidc.sql`, both schema snapshots, `.env.example`, `GOOGLE_OAUTH_SETUP_AR.md`, `README.md` | Code validates Google RS256 signature and OIDC claims, uses state/nonce/PKCE and `prompt=select_account`; migration applied twice only to synthetic preview DB; PHP lint (28 files), JS syntax and schema parity passed; login page and missing-configuration response checked over preview HTTP | Implementation prepared locally; awaiting Google Web OAuth Client ID/secret and InfinityFree session/access for actual OAuth and requested deployment; no production change yet |
 
 ## Files and changes
 
 - **Modified in prior UI work:** `frontend/js/job.js`, `frontend/css/job.css`, `includes/header.php`, `includes/mobile_nav.php`, `frontend/css/mobile-navigation.css` — light theme, cache busting, app-like mobile navigation; previous local changes remain preserved.
-- **Modified in current round:** `login.php`, `manger.php`, `schema.sql`, `database/schema.sql`, `database/migrations/20261216_core_schema_compatibility.sql`, `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`, `.manus/continuity/PROJECT-CONTEXT.md`; added `modules/password_compat.php`.
+- **Modified in last QA round:** `login.php`, `manger.php`, `schema.sql`, `database/schema.sql`, `database/migrations/20261216_core_schema_compatibility.sql`, `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`, `.manus/continuity/PROJECT-CONTEXT.md`; added `modules/password_compat.php`.
+- **Google OAuth round (in progress):** `google_oauth.php`, `login.php`, `schema.sql`, `database/schema.sql`, `database/migrations/20261216_google_oidc.sql`, `.env.example`, `README.md`, `GOOGLE_OAUTH_SETUP_AR.md`. Secrets are not stored in the repo. Google OAuth is not live until credentials, migration and hosting deploy are completed.
 - **Created/maintained:** `.manus/continuity/PROJECT-CONTEXT.md`; `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`.
 - **Added for UI refresh:** `frontend/css/experience-refresh.css`; `frontend/images/professional-motion.svg`. Header loading is skipped for the forum because `show.php` loads the shared script once after its content.
-- **Current revision:** `7423486` (`Close remaining SEAWORK QA findings`) pushed to GitHub `main`; the two PNG preview screenshots remain untracked and were excluded from the commit.
+- **Current revision before this OAuth round:** `ad0c586` pushed to GitHub `main`; OAuth changes are local and not yet committed. The two PNG preview screenshots remain untracked and excluded from staging.
 
 ## Verification
 
 - **Current-round checks (2026-12-16 18:15+03):** all 26 tracked PHP files plus `modules/password_compat.php` passed `php -l`; `node --check frontend/js/job.js`; `git -c core.whitespace=cr-at-eol diff --check`; migration applied twice to isolated synthetic preview DB; 10 accounting/HR tables and 254-character email width verified; payroll flow posted a balanced journal entry and test rows were cleaned. Synthetic plaintext login over HTTP returned 302 to `main.php`, followed by DB hash verification; wrong password rejected. `main.php`, `info.jobs.php`, `show.php`, `login.php`, and `tests.php` returned HTTP 200. `/` remains 404; use `/main.php`.
+- **Google OAuth implementation checks (2026-12-16 18:35+03):** 28 PHP files passed lint, JavaScript syntax check and whitespace check passed; both schema snapshots match SHA-256 `f3bd5bc8437eaaa4f81554f182dd0f45825fcda542d3b46517f65471b91df893`; Google identity migration applied twice to `seawork_preview_20261216` and both uniqueness keys were verified. Synthetic preview HTTP tests verified the configured CTA and redirect include `prompt=select_account` and PKCE using dummy credentials only, plus graceful behavior with no config. Real Google account login/link has not been exercised because no OAuth Client ID/secret is configured. No hosting changes yet.
 - **Earlier-round checks:** Chromium screenshots at 390×844 and 1365×900; DevTools modal measurements at 320×568 and 390×844; developer-card text contrast computed against `#f1f6fc` (6.47:1–14.97:1).
 - **UI refresh validation (2026-12-16 17:29+03):** `main.php`, `info.jobs.php`, `show.php`, `login.php`, and `manger.php` returned HTTP 200 at 1365×900 and 390×844. No horizontal overflow or final browser page errors; forum loaded one copy of `job.js`. The SVG loaded, the CSS was active, and `prefers-reduced-motion` disabled the hero float animation. Hero text used white/`#cbd5e1`; measured contrast versus the three background gradient stops was at least 8.31:1 for the heading and 5.59:1 for body copy. Initial forum duplicate-script and low-contrast findings were corrected and retested.
 - **Contrast and pre-merge validation (2026-12-16 17:53+03):** the global light-mode anchor rule had overridden footer links, yielding about 1.20:1 on the brown gradient. Scoped overrides now load as `contrast-overrides.css?v=1.3`; measured minima are footer/legal 5.66:1, hero links 7.94:1, and blue CTA text 4.85:1. Five routes across desktop/mobile (10 checks) returned HTTP 200 with no horizontal overflow or JavaScript page errors. All 26 PHP files passed lint, JS syntax and CSS/SVG checks passed, and the new migration applied successfully on a disposable MariaDB schema cloned from the Git baseline.
 - **Passed:** CSRF rejects; missing manager row clears session; main admin creates a hashed-password manager while broker is denied; broker scope controls work for decision/export/download; server regrades forged test score; valid avatar accepts while guest and fake content reject; search result/link and filter work after required test-only schema fields; login account-enumeration messages match; restore rejects missing CSRF; CSV formula prefix and date-range checks pass; XLS-compatible MIME/extension agree.
 - **Failed or inconclusive:** a brand-new database could not be created because the local MariaDB account lacks CREATE DATABASE permission; no permission escalation was attempted. The existing isolated synthetic preview DB was used instead. Production schema/migrations remain unknown. Full keyboard/screen-reader coverage, real-device touch tests, and opening Word/Excel files were not verified.
-- **Deployment state:** current nine-item closure is committed and pushed to GitHub `main`; synthetic repair preview only; no production deployment.
+- **Deployment state:** previous nine-item closure is on GitHub `main`; Google OAuth changes are not yet pushed/deployed; no production change for this latest request.
 
 ## External services and permissions
 
 | Service | Account/repository | State | Safe next action |
 |---|---|---|---|
-| GitHub | `selfkong015-netizen/seawork` | connected; commit `7423486` pushed to `main`; remote SHA to be confirmed in final post-push check | Continue with non-production verification only; do not deploy production |
-| InfinityFree hosting | `seawork-team.freehosting.dev` | earlier theme deployment reported; file-manager session expired | Reauthenticate only if a later explicit deployment is requested |
+| GitHub | `selfkong015-netizen/seawork` | connected; `ad0c586` was current before OAuth edits; previous push verified | Commit/push OAuth code after final review; exclude PNG previews |
+| InfinityFree hosting | `seawork-team.freehosting.dev` | prior theme deployment reported; file-manager session previously expired; new explicit deploy authorization received | Reauthenticate through official dashboard and deploy only after taking a backup and provisioning Google OAuth credentials |
 | Manus preview | `https://8082-in5krthu8hj4d4gc0oro1-9e71e17a.us5.manus.computer/main.php` | verified HTTP 200 and visually inspected at 2026-12-16 17:29+03; live temporary sandbox service; synthetic DB only | Use the direct `/main.php` route; `/` is 404; preview ends when sandbox service stops |
 | Browser session | Manus Sandbox / local Chromium | screenshots reviewed; synthetic login verified; temporary cookie file removed after test | Repeat visual/interactivity checks after remaining UI fixes |
 
@@ -80,6 +84,7 @@ Do not record passwords, API keys, cookies, verification codes, or private token
 - 2026-12-16 **Priority change (user):** app-like mobile UI refresh remains an active project goal; phased repairs/testing are now also authorized. **Reason:** user explicitly authorized repairs despite unavailable points balance and requested isolated tests.
 - 2026-12-16 **Design direction update (user):** Build a professional, sector-neutral business/employment visual identity; do not use maritime imagery because the SEAWORK name may change. Prefer non-photographic motion/vector/animation/anime-style visuals. A stock-photo search result was reviewed but not used: https://unsplash.com/photos/diverse-business-team-collaborating-in-a-modern-office-_4tpElFQemQ. **Reason:** the user explicitly preferred stylized visuals over real photos.
 - 2026-12-16 **Authorization update (user):** commit/push the accumulated project changes to GitHub `main`, including the current contrast repair. Production deployment remains out of scope. **Reason:** user explicitly requested integration and then clarified inclusion of prior system changes.
+- 2026-12-16 **Authorization update (user):** implement Google sign-in/linking and deploy the completed change to InfinityFree. **Security decision:** Google authenticates the user directly; SEAWORK must never collect/store the Google password. Existing local accounts require an authenticated local session before linking; matching email alone will not auto-link.
 - 2026-12-16 **Database choice:** the preview remains on isolated MariaDB; the compatibility migration was tested only on a disposable synthetic MariaDB schema. No Supabase or production migration was attempted. **Reason:** the checked-in application uses MariaDB/mysqli and no production database access is authorized.
 
 ## Blockers and risks
@@ -87,16 +92,16 @@ Do not record passwords, API keys, cookies, verification codes, or private token
 - **Blocker:** actual runtime DB schema/migrations are not available. **Owner:** user/provider; no connector is needed for local testing. **Resolution:** compare a sanitized/test schema or provide a dedicated non-production database connector only if testing the real deployment schema is desired; never provide production data for this local test.
 - **Risk:** production DB schema and migrations are unknown; current migration is verified only on synthetic preview MariaDB. **Mitigation:** apply only in staging and compare sanitized schema before any separately authorized deployment.
 - **Risk:** legacy plaintext credentials in any real database are upgraded only after a successful login; the helper hashes them before session creation and denies login if the hash write fails. Production status is unknown.
-- **Deployment blocker:** prior context reports expired hosting File Manager login; no repair package deployed. **Resolution:** require explicit deployment request and reauthenticate through official dashboard.
+- **Deployment blocker:** OAuth Client ID/client secret are not provisioned in `config/local.php` or environment, and InfinityFree File Manager authentication is not active in this session. **Resolution:** user must create or authorize a Google Web OAuth client and provide an authenticated hosting session so code, configuration and DB migration can be installed. Never put secrets in Git or continuity files.
 - **Scale caveat:** UI and page-level HTTP verification do not prove support for one million users or concurrent sessions. **Mitigation:** separately test the application, database, caching, CDN, and load balancing with a defined workload and isolated staging infrastructure.
 
 ## Next actions
 
-1. Confirm `origin/main` is exactly `7423486` and run the final source/schema/continuity checks after this status update.
-2. If operational schema verification is needed, use a supplied non-production/staging database; do not inspect production credentials/data.
-3. Extend keyboard/screen-reader, real-device, and Word/Excel opening tests; these are coverage limitations, not the nine audited findings.
-4. Keep production deployment separate from the authorized GitHub push.
-5. Plan a separate load test before making any million-user capacity claim.
+1. Finish review and push the Google OAuth implementation to `main`, excluding preview PNGs.
+2. Configure Google Cloud Web OAuth Client (exact domain and callback URI) and protect the client secret outside Git.
+3. Reauthenticate to InfinityFree, take a backup, apply `database/migrations/20261216_google_oidc.sql`, deploy files and `config/local.php`, then test with a consenting Google account.
+4. Verify linking, duplicate identity rejection, returning-user login, and existing-email conflict on the live site without exposing personal data.
+5. Keep production data private; never claim the Google flow is live until the real provider callback and hosting smoke test succeed.
 
 ## Resume instructions
 

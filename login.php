@@ -8,6 +8,12 @@ require_once __DIR__ . '/modules/password_compat.php';
    ========================================================= */
 
 $error_msg = "";
+$google_notice = (string)($_SESSION['google_oauth_notice'] ?? '');
+unset($_SESSION['google_oauth_notice']);
+$google_client_id = (string)($hosting_config['GOOGLE_CLIENT_ID'] ?? getenv('GOOGLE_CLIENT_ID') ?: '');
+$google_client_secret = (string)($hosting_config['GOOGLE_CLIENT_SECRET'] ?? getenv('GOOGLE_CLIENT_SECRET') ?: '');
+$google_app_url = (string)($hosting_config['APP_URL'] ?? getenv('APP_URL') ?: '');
+$google_oauth_ready = $google_client_id !== '' && $google_client_secret !== '' && str_starts_with($google_app_url, 'https://');
 
 $mode = $_GET["mode"] ?? "register";
 
@@ -373,6 +379,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div class="account-error">
                 <?= htmlspecialchars($error_msg, ENT_QUOTES, 'UTF-8') ?>
             </div>
+        <?php endif; ?>
+        <?php if ($google_notice !== ''): ?>
+            <div class="account-info" role="status" style="margin:0 0 16px;padding:12px;border:1px solid rgba(77,184,255,.35);border-radius:8px;color:#dbeafe">
+                <?= htmlspecialchars($google_notice, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($google_oauth_ready): ?>
+            <?php if (!empty($_SESSION['logged_in']) && !empty($_SESSION['user_id'])): ?>
+                <a class="account-submit" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-bottom:14px" href="/google_oauth.php?action=link">ربط حساب Google بحساب SEAWORK الحالي</a>
+                <div class="account-info">ستتم المصادقة لدى Google؛ لا نطلب كلمة مرور Google ولا نخزنها.</div>
+            <?php else: ?>
+                <a class="account-submit" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;background:#fff;color:#263238;margin-bottom:14px" href="/google_oauth.php?action=login">المتابعة باستخدام Google</a>
+                <div class="account-info">إذا كان لديك حساب SEAWORK بالبريد نفسه، سجّل الدخول إليه أولاً ثم اربطه من هذه الصفحة.</div>
+            <?php endif; ?>
         <?php endif; ?>
 
         <?php if ($mode === 'login'): ?>

@@ -405,3 +405,17 @@ CREATE TABLE IF NOT EXISTS hr_payroll_details (
     CONSTRAINT fk_hr_payroll_details_payroll FOREIGN KEY (payroll_id) REFERENCES hr_payroll(payroll_id) ON DELETE CASCADE,
     CONSTRAINT fk_hr_payroll_details_employee FOREIGN KEY (employee_id) REFERENCES hr_employees(employee_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Google OpenID Connect identity links; never store a Google password or token.
+CREATE TABLE IF NOT EXISTS google_identities (
+    identity_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    provider VARCHAR(20) NOT NULL DEFAULT 'google',
+    subject VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    linked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (identity_id),
+    UNIQUE KEY uq_google_provider_subject (provider, subject),
+    UNIQUE KEY uq_google_user_provider (user_id, provider),
+    CONSTRAINT fk_google_identity_user FOREIGN KEY (user_id) REFERENCES iuesrs(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
