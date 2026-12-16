@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/modules/password_compat.php';
 
 /* =========================================================
    المتغيرات
@@ -74,19 +75,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         ];
                         $admin_pass = $admin_data["password"] ?? "";
 
-                        $is_pass_valid = false;
-                        if ($admin_pass !== "" && password_verify($password, $admin_pass)) {
-                            $is_pass_valid = true;
-                        } elseif ($admin_pass !== "" && hash_equals((string)$admin_pass, (string)$password)) {
-                            $is_pass_valid = true;
-                            $new_hash = password_hash($password, PASSWORD_DEFAULT);
-                            $up_adm = $conn->prepare("UPDATE iadmins SET password = ? WHERE admin_id = ?");
-                            if ($up_adm) {
-                                $up_adm->bind_param("si", $new_hash, $admin_data["admin_id"]);
-                                $up_adm->execute();
-                                $up_adm->close();
-                            }
-                        }
+                        $is_pass_valid = seawork_verify_and_upgrade_password(
+                            $conn,
+                            'iadmins',
+                            (int)$admin_data["admin_id"],
+                            (string)$admin_pass,
+                            (string)$password
+                        );
 
                         if ($is_pass_valid) {
                             $admin_authenticated = true;
@@ -141,19 +136,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             $stmt->bind_result($user_id, $username, $user_email, $stored_password);
                             $stmt->fetch();
 
-                            $password_correct = false;
-                            if ($stored_password !== "" && password_verify($password, $stored_password)) {
-                                $password_correct = true;
-                            } elseif ($stored_password !== "" && hash_equals((string)$stored_password, (string)$password)) {
-                                $password_correct = true;
-                                $new_hash = password_hash($password, PASSWORD_DEFAULT);
-                                $update = $conn->prepare("UPDATE iuesrs SET password = ? WHERE user_id = ?");
-                                if ($update) {
-                                    $update->bind_param("si", $new_hash, $user_id);
-                                    $update->execute();
-                                    $update->close();
-                                }
-                            }
+                            $password_correct = seawork_verify_and_upgrade_password(
+                                $conn,
+                                'iuesrs',
+                                (int)$user_id,
+                                (string)$stored_password,
+                                (string)$password
+                            );
 
                             if ($password_correct) {
                                 session_regenerate_id(true);
@@ -418,7 +407,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 <div class="form-group">
                     <label for="email">البريد الإلكتروني</label>
-                    <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+                    <input type="email" id="email" name="email" maxlength="254" placeholder="example@gmail.com" required>
                 </div>
 
                 <div class="form-group">

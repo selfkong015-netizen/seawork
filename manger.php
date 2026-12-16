@@ -5,6 +5,7 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 include 'config/config.php';
+require_once __DIR__ . '/modules/password_compat.php';
 require_once __DIR__ . '/modules/accounting_module.php';
 require_once __DIR__ . '/modules/hr_module.php';
 
@@ -276,21 +277,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'manag
                 $admin_stmt->bind_result($authenticated_admin_id, $stored_admin_password);
                 $admin_stmt->fetch();
 
-                $valid = password_verify($login_password, $stored_admin_password);
-
-                /* دعم كلمة المرور القديمة النصية */
-                if (!$valid && hash_equals((string)$stored_admin_password, (string)$login_password)) {
-                    $valid = true;
-                    $new_admin_hash = password_hash($login_password, PASSWORD_DEFAULT);
-                    $upgrade = $conn->prepare(
-                        "UPDATE iadmins SET `$admin_password_col` = ? WHERE admin_id = ? LIMIT 1"
-                    );
-                    if ($upgrade) {
-                        $upgrade->bind_param('si', $new_admin_hash, $authenticated_admin_id);
-                        $upgrade->execute();
-                        $upgrade->close();
-                    }
-                }
+                $valid = seawork_verify_and_upgrade_password($conn, 'iadmins', (int)$authenticated_admin_id, (string)$stored_admin_password, (string)$login_password);
 
                 if ($valid) {
                     session_regenerate_id(true);
@@ -620,7 +607,7 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $gender = trim($_POST['gender'] ?? '');
             $age = (int)($_POST['age'] ?? 0);
 
-            if ($user_id > 0 && $username !== '' && $email !== '') {
+            if ($user_id > 0 && $username !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 254) {
                 $stmt = $conn->prepare("UPDATE iuesrs SET username = ?, email = ?, gender = ?, age = ? WHERE user_id = ?");
                 if ($stmt) {
                     $stmt->bind_param('sssii', $username, $email, $gender, $age, $user_id);
