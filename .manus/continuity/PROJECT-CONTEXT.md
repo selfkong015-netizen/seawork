@@ -6,7 +6,7 @@
 
 - `schema_version`: 1.0
 - `project_name`: SEAWORK
-- `last_updated`: 2026-12-16T18:00:00+03:00
+- `last_updated`: 2026-12-16T18:02:00+03:00
 - `updated_by`: Manus session
 - `canonical_repository`: GitHub `selfkong015-netizen/seawork`
 - `branch`: main
@@ -21,7 +21,7 @@
 ## Current state
 
 - **Status:** in-progress
-- **Verified summary (2026-12-16 18:00+03):** Starting local/GitHub `main` was `6490ea6`; accumulated code, schema, policy, and QA changes were committed as `e328927` and pushed to `origin/main`. The continuity update is being committed separately. Isolated preview copy: `/tmp/seawork-preview-20261216`, DB `seawork_preview_20261216`, synthetic data only, no production config. The QA ledger counts 46 unique findings: 37 locally closed and 9 open (3 source/UI items and 6 bundled-schema mismatches). Footer destination finding #32 was closed after confirming all three policy anchors resolve on HTTP 200; the separate footer contrast issue was corrected and measured. The actual production schema remains unknown. No production settings/data were read or used; no production deployment occurred.
+- **Verified summary (2026-12-16 18:02+03):** Starting local/GitHub `main` was `6490ea6`; accumulated code, schema, policy, and QA changes were committed as `e328927` and pushed to `origin/main`. Continuity checkpoint `a6f3383` was also pushed; this file records the final verified state. Isolated preview copy: `/tmp/seawork-preview-20261216`, DB `seawork_preview_20261216`, synthetic data only, no production config. The QA ledger counts 46 unique findings: 37 locally closed and 9 open (3 source/UI items and 6 bundled-schema mismatches). Footer destination finding #32 was closed after confirming all three policy anchors resolve on HTTP 200; the separate footer contrast issue was corrected and measured. The actual production schema remains unknown. No production settings/data were read or used; no production deployment occurred.
 - **Assumptions:** The actual production schema and external migrations are unknown. Findings that depend on them remain conditional for production, even where the bundled schema demonstrably fails locally.
 
 ## Completed work
@@ -48,7 +48,7 @@
 - **Modified in repair phase:** `manger.php`, `export.php`, `export_center.php`, `download_company_document.php`, `update_profile.php`, `tests.php`, `info.jobs.php`, `main.php`, `show.php`, `login.php`, `info.set.php`, `frontend/js/job.js`, `includes/header.php`, `frontend/css/contrast-overrides.css`.
 - **Created/maintained:** `.manus/continuity/PROJECT-CONTEXT.md`; `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`.
 - **Added for UI refresh:** `frontend/css/experience-refresh.css`; `frontend/images/professional-motion.svg`. Header loading is skipped for the forum because `show.php` loads the shared script once after its content.
-- **Last committed revision at resume:** `6490ea6`. Commit `e328927` contains the 26 accumulated source/schema/policy/QA files and is pushed. This continuity file is being updated separately to record the final external state. The two PNG preview screenshots remain local and are not staged.
+- **Last committed revision at resume:** `6490ea6`. Commit `e328927` contains the 26 accumulated source/schema/policy/QA files and is pushed; continuity checkpoint `a6f3383` is also pushed. The two PNG preview screenshots remain local and are not staged.
 
 ## Verification
 
@@ -57,13 +57,13 @@
 - **Contrast and pre-merge validation (2026-12-16 17:53+03):** the global light-mode anchor rule had overridden footer links, yielding about 1.20:1 on the brown gradient. Scoped overrides now load as `contrast-overrides.css?v=1.3`; measured minima are footer/legal 5.66:1, hero links 7.94:1, and blue CTA text 4.85:1. Five routes across desktop/mobile (10 checks) returned HTTP 200 with no horizontal overflow or JavaScript page errors. All 26 PHP files passed lint, JS syntax and CSS/SVG checks passed, and the new migration applied successfully on a disposable MariaDB schema cloned from the Git baseline.
 - **Passed:** CSRF rejects; missing manager row clears session; main admin creates a hashed-password manager while broker is denied; broker scope controls work for decision/export/download; server regrades forged test score; valid avatar accepts while guest and fake content reject; search result/link and filter work after required test-only schema fields; login account-enumeration messages match; restore rejects missing CSRF; CSV formula prefix and date-range checks pass; XLS-compatible MIME/extension agree.
 - **Failed or inconclusive:** the supplied schema lacks `test_results`, `manager_notes`, `description`, `avatar_url`, `owner_admin_id`, and accounting/HR tables. Production schema/migrations are unknown. Three source/UI issues remain: legacy plaintext-password fallback, the email-column length limit, and missing `aria-current` on the center navigation slot. Full keyboard/screen-reader coverage, real-device touch tests, and opening Word/Excel files were not verified.
-- **Deployment state:** repair preview only; commit `e328927` is pushed to GitHub `main`; no production deployment. Prior deployed theme state is historical and does not include these repairs.
+- **Deployment state:** repair preview only; code commit `e328927` and continuity checkpoint `a6f3383` are pushed to GitHub `main`; no production deployment. Prior deployed theme state is historical and does not include these repairs.
 
 ## External services and permissions
 
 | Service | Account/repository | State | Safe next action |
 |---|---|---|---|
-| GitHub | `selfkong015-netizen/seawork` | connected; remote `main` at `e328927`; current code batch pushed; continuity update still local | Commit/push the continuity update; do not deploy production |
+| GitHub | `selfkong015-netizen/seawork` | connected; remote `main` includes code commit `e328927` and continuity checkpoint `a6f3383`; final status recorded here | Continue remaining source/schema QA; do not deploy production |
 | InfinityFree hosting | `seawork-team.freehosting.dev` | earlier theme deployment reported; file-manager session expired | Reauthenticate only if a later explicit deployment is requested |
 | Manus preview | `https://8082-in5krthu8hj4d4gc0oro1-9e71e17a.us5.manus.computer/main.php` | verified HTTP 200 and visually inspected at 2026-12-16 17:29+03; live temporary sandbox service; synthetic DB only | Use the direct `/main.php` route; `/` is 404; preview ends when sandbox service stops |
 | Browser session | Manus Sandbox / local Chromium | screenshots reviewed; synthetic login verified; temporary cookie file removed after test | Repeat visual/interactivity checks after remaining UI fixes |
@@ -90,11 +90,11 @@ Do not record passwords, API keys, cookies, verification codes, or private token
 
 ## Next actions
 
-1. Commit and push this final continuity update to GitHub `main`; do not deploy to production.
-2. Address the three remaining source/UI items: safe legacy-password migration, email-length alignment, and center-slot `aria-current`.
-3. Compare/test the compatibility migration and missing accounting/HR tables against an explicitly supplied non-production schema; do not assume the production schema matches the bundled one.
-4. Extend keyboard/screen-reader, real-device, and Word/Excel opening tests; recalculate unique open findings after repairs.
-5. Keep production deployment separate from the authorized GitHub push; plan a separate load test before making any million-user capacity claim.
+1. Address the three remaining source/UI items: safe legacy-password migration, email-length alignment, and center-slot `aria-current`.
+2. Compare/test the compatibility migration and missing accounting/HR tables against an explicitly supplied non-production schema; do not assume the production schema matches the bundled one.
+3. Extend keyboard/screen-reader, real-device, and Word/Excel opening tests; recalculate unique open findings after repairs.
+4. Keep production deployment separate from the authorized GitHub push.
+5. Plan a separate load test before making any million-user capacity claim.
 
 ## Resume instructions
 
