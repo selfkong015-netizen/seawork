@@ -6,7 +6,7 @@
 
 - `schema_version`: 1.0
 - `project_name`: SEAWORK
-- `last_updated`: 2026-12-16T13:37:00+03:00
+- `last_updated`: 2026-12-16T13:39:20+03:00
 - `updated_by`: Manus session
 - `canonical_repository`: GitHub `selfkong015-netizen/seawork`
 - `branch`: main
@@ -63,6 +63,7 @@ Do not record passwords, API keys, cookies, verification codes, or private token
 
 - 2026-12-16 **Decision:** Use a standalone `project-continuity-memory` skill plus a project-local `.manus/continuity/PROJECT-CONTEXT.md`. **Reason:** The skill is reusable, while the project file carries SEAWORK-specific state.
 - 2026-12-16 **Decision:** Never promise transfer of absolute permissions. **Reason:** Permissions are session-, connector-, browser-, and account-scoped.
+- 2026-12-16 **Decision:** Attach the updated continuity file in every task handoff or final response. **Reason:** The user wants the current project memory available directly in each conversation.
 
 ## Blockers and risks
 
