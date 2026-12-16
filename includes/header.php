@@ -144,7 +144,7 @@ $header_current_page = basename($_SERVER['PHP_SELF'] ?? '');
         <a href="/login.php" class="nav-link nav-link-auth<?= ($header_current_page === 'login.php') ? ' is-active' : '' ?>">LOGIN</a>
     </nav>
 
-    <script src="/frontend/js/job.js"></script>
+    <script src="/frontend/js/job.js?v=3.0"></script>
     <script src="/frontend/js/universal-search.js"></script>
 </header>
 
@@ -298,6 +298,5 @@ $header_current_page = basename($_SERVER['PHP_SELF'] ?? '');
         </div>
     </div>
 </div>
-
 
 
