@@ -6,7 +6,7 @@
 
 - `schema_version`: 1.0
 - `project_name`: SEAWORK
-- `last_updated`: 2026-12-16T18:15:00+03:00
+- `last_updated`: 2026-12-16T18:20:00+03:00
 - `updated_by`: Manus session
 - `canonical_repository`: GitHub `selfkong015-netizen/seawork`
 - `branch`: main
@@ -21,7 +21,7 @@
 ## Current state
 
 - **Status:** in-progress
-- **Verified summary (2026-12-16 18:15+03):** Starting local and remote `main` were both `55641b22305a2dd0d147b6c5d5a49228e71f3ef6`. This round changed password compatibility, the MariaDB compatibility migration and both schema snapshots, and QA/continuity. A compare-and-swap legacy-password hash upgrade was tested directly and over HTTP with synthetic users; the migration applied twice to isolated synthetic DB `seawork_preview_20261216`; accounting/HR workflows completed through a balanced payroll journal entry. The 46-finding ledger now records all nine previously open items as locally closed/verified. Push is pending final diff review. Actual production schema remains unknown; no production settings/data or deployment.
+- **Verified summary (2026-12-16 18:20+03):** Starting local and remote `main` were both `55641b22305a2dd0d147b6c5d5a49228e71f3ef6`; commit `7423486` was created and successfully pushed to GitHub `main`. This round changed password compatibility, the MariaDB compatibility migration and both schema snapshots, and QA/continuity. A compare-and-swap legacy-password hash upgrade was tested directly and over HTTP with synthetic users; the migration applied twice to isolated synthetic DB `seawork_preview_20261216`; accounting/HR workflows completed through a balanced payroll journal entry. The 46-finding ledger records all nine previously open items as locally closed/verified. Actual production schema remains unknown; no production settings/data were used and no production deployment occurred.
 - **Assumptions:** The actual production schema and external migrations are unknown. Findings that depend on them remain conditional for production, even where the bundled schema demonstrably fails locally.
 
 ## Completed work
@@ -41,7 +41,7 @@
 | 2026-12-16 | Re-set the synthetic preview account password and tested login/session to the home page | Local DB `seawork_preview_20261216` | HTTP 302 to `/main.php`; authenticated home showed both sample requests | Temporary credentials given to user in chat only; not recorded here |
 | 2026-12-16 | Applied responsive professional UI refresh, added animated abstract SVG, corrected hero contrast and prevented duplicate forum script loading | `frontend/css/experience-refresh.css`, `frontend/images/professional-motion.svg`, `main.php`, `includes/header.php`, `show.php` | PHP 8.3 lint, CSS/SVG checks, Chromium 1365×900 and 390×844 across five pages; all 200, no horizontal overflow, zero final page errors, reduced motion honored; preview link below | Local only; temporary preview uses synthetic MariaDB and no production data |
 | 2026-12-16 | Corrected low-contrast footer/legal links and affected hero/CTA links; verified footer policy destinations and refreshed QA ledger | `frontend/css/contrast-overrides.css`, `includes/header.php`, `includes/footer.php`, `policies.php`, QA report | Contrast minima: footer/legal 5.66:1, hero 7.94:1, CTA 4.85:1; five routes at 1365×900 and 390×844 all HTTP 200 without overflow or page errors; migration applied to disposable synthetic schema | Commit `e328927` pushed to `main`; screenshots remain local; no production deployment |
-| 2026-12-16 | Closed/verified the nine remaining QA findings locally: atomic one-time legacy-password hash upgrade; email validation/storage at 254; verified center-link `aria-current=location`; accounting and HR compatibility tables and fields | `modules/password_compat.php`, `login.php`, `manger.php`, `database/migrations/20261216_core_schema_compatibility.sql`, `schema.sql`, `database/schema.sql`, QA ledger | Password login HTTP 302 then hash verification; MariaDB migration applied twice to synthetic preview; 10 required tables, fields and payroll accounts verified; employee/attendance/payroll journal balanced; 26 PHP files linted; five preview pages HTTP 200; synthetic test rows cleaned | Local at checkpoint; push pending final review; no production schema verification or deployment |
+| 2026-12-16 | Closed/verified the nine remaining QA findings locally: atomic one-time legacy-password hash upgrade; email validation/storage at 254; verified center-link `aria-current=location`; accounting and HR compatibility tables and fields | `modules/password_compat.php`, `login.php`, `manger.php`, `database/migrations/20261216_core_schema_compatibility.sql`, `schema.sql`, `database/schema.sql`, QA ledger | Password login HTTP 302 then hash verification; MariaDB migration applied twice to synthetic preview; 10 required tables, fields and payroll accounts verified; employee/attendance/payroll journal balanced; PHP/JS lint and preview HTTP checks passed; synthetic test rows cleaned | Commit `7423486` pushed to GitHub `main`; no production schema verification or deployment |
 
 ## Files and changes
 
@@ -49,7 +49,7 @@
 - **Modified in current round:** `login.php`, `manger.php`, `schema.sql`, `database/schema.sql`, `database/migrations/20261216_core_schema_compatibility.sql`, `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`, `.manus/continuity/PROJECT-CONTEXT.md`; added `modules/password_compat.php`.
 - **Created/maintained:** `.manus/continuity/PROJECT-CONTEXT.md`; `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`.
 - **Added for UI refresh:** `frontend/css/experience-refresh.css`; `frontend/images/professional-motion.svg`. Header loading is skipped for the forum because `show.php` loads the shared script once after its content.
-- **Last committed revision at start of current round:** `55641b22305a2dd0d147b6c5d5a49228e71f3ef6`; `origin/main` matched. Current round's source/schema/ledger edits are local pending final validation/push. The two PNG preview screenshots remain untracked and must not be staged.
+- **Current revision:** `7423486` (`Close remaining SEAWORK QA findings`) pushed to GitHub `main`; the two PNG preview screenshots remain untracked and were excluded from the commit.
 
 ## Verification
 
@@ -59,13 +59,13 @@
 - **Contrast and pre-merge validation (2026-12-16 17:53+03):** the global light-mode anchor rule had overridden footer links, yielding about 1.20:1 on the brown gradient. Scoped overrides now load as `contrast-overrides.css?v=1.3`; measured minima are footer/legal 5.66:1, hero links 7.94:1, and blue CTA text 4.85:1. Five routes across desktop/mobile (10 checks) returned HTTP 200 with no horizontal overflow or JavaScript page errors. All 26 PHP files passed lint, JS syntax and CSS/SVG checks passed, and the new migration applied successfully on a disposable MariaDB schema cloned from the Git baseline.
 - **Passed:** CSRF rejects; missing manager row clears session; main admin creates a hashed-password manager while broker is denied; broker scope controls work for decision/export/download; server regrades forged test score; valid avatar accepts while guest and fake content reject; search result/link and filter work after required test-only schema fields; login account-enumeration messages match; restore rejects missing CSRF; CSV formula prefix and date-range checks pass; XLS-compatible MIME/extension agree.
 - **Failed or inconclusive:** a brand-new database could not be created because the local MariaDB account lacks CREATE DATABASE permission; no permission escalation was attempted. The existing isolated synthetic preview DB was used instead. Production schema/migrations remain unknown. Full keyboard/screen-reader coverage, real-device touch tests, and opening Word/Excel files were not verified.
-- **Deployment state:** repair preview only; earlier UI work is on GitHub `main`; current nine-item closure is not yet pushed at this checkpoint; no production deployment.
+- **Deployment state:** current nine-item closure is committed and pushed to GitHub `main`; synthetic repair preview only; no production deployment.
 
 ## External services and permissions
 
 | Service | Account/repository | State | Safe next action |
 |---|---|---|---|
-| GitHub | `selfkong015-netizen/seawork` | connected; local and remote `main` matched `55641b22305a2dd0d147b6c5d5a49228e71f3ef6` at start of this round; current edits pending push | Stage only source, schema, migration, QA and continuity; exclude PNG previews; do not deploy production |
+| GitHub | `selfkong015-netizen/seawork` | connected; commit `7423486` pushed to `main`; remote SHA to be confirmed in final post-push check | Continue with non-production verification only; do not deploy production |
 | InfinityFree hosting | `seawork-team.freehosting.dev` | earlier theme deployment reported; file-manager session expired | Reauthenticate only if a later explicit deployment is requested |
 | Manus preview | `https://8082-in5krthu8hj4d4gc0oro1-9e71e17a.us5.manus.computer/main.php` | verified HTTP 200 and visually inspected at 2026-12-16 17:29+03; live temporary sandbox service; synthetic DB only | Use the direct `/main.php` route; `/` is 404; preview ends when sandbox service stops |
 | Browser session | Manus Sandbox / local Chromium | screenshots reviewed; synthetic login verified; temporary cookie file removed after test | Repeat visual/interactivity checks after remaining UI fixes |
@@ -92,7 +92,7 @@ Do not record passwords, API keys, cookies, verification codes, or private token
 
 ## Next actions
 
-1. Review and push this round's changes to GitHub `main`, excluding the two untracked PNG previews.
+1. Confirm `origin/main` is exactly `7423486` and run the final source/schema/continuity checks after this status update.
 2. If operational schema verification is needed, use a supplied non-production/staging database; do not inspect production credentials/data.
 3. Extend keyboard/screen-reader, real-device, and Word/Excel opening tests; these are coverage limitations, not the nine audited findings.
 4. Keep production deployment separate from the authorized GitHub push.
