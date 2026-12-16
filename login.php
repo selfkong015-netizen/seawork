@@ -103,7 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             header("Location: /manger.php");
                             exit;
                         } else {
-                            $error_msg = "كلمة المرور غير صحيحة.";
+                            $error_msg = "بيانات الدخول غير صحيحة.";
                         }
                     }
                 }
@@ -120,7 +120,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 );
 
                 if (!$stmt) {
-                    $error_msg = "حدث خطأ في قاعدة البيانات: " . $conn->error;
+                    error_log('SEAWORK user login prepare failed: ' . $conn->error);
+                    $error_msg = "تعذر إكمال تسجيل الدخول حالياً. حاول مرة أخرى لاحقاً.";
                 } else {
                     $stmt->bind_param("ss", $login_identifier, $login_identifier);
 
@@ -130,7 +131,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $stmt->store_result();
 
                         if ($stmt->num_rows === 0) {
-                            $error_msg = "لا يوجد حساب بهذا البريد الإلكتروني أو اسم المستخدم.";
+                            $error_msg = "بيانات الدخول غير صحيحة.";
                         } else {
                             $user_id = 0;
                             $username = "";
@@ -165,7 +166,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 header("Location: /main.php");
                                 exit;
                             } else {
-                                $error_msg = "كلمة المرور غير صحيحة.";
+                                $error_msg = "بيانات الدخول غير صحيحة.";
                             }
                         }
                     }
@@ -200,10 +201,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $error_msg =
                 "الرجاء تعبئة جميع الحقول المطلوبة.";
 
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
 
-            $error_msg =
-                "البريد الإلكتروني غير صحيح.";
+            $error_msg = "البريد الإلكتروني غير صحيح أو يتجاوز الحد المسموح (254 حرفًا).";
 
         } elseif (!ctype_digit($age)) {
 
@@ -223,9 +223,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if (!$check) {
 
-                $error_msg =
-                    "حدث خطأ أثناء التحقق من البريد: " .
-                    $conn->error;
+                error_log('SEAWORK registration email check prepare failed: ' . $conn->error);
+                $error_msg = "تعذر إكمال إنشاء الحساب حالياً. حاول مرة أخرى لاحقاً.";
 
             } else {
 
@@ -250,48 +249,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $_FILES["cv"]["error"] !== UPLOAD_ERR_NO_FILE
                     ) {
 
-                        if ($_FILES["cv"]["error"] === UPLOAD_ERR_OK) {
-
+                        if (!validate_cv_upload($_FILES["cv"])) {
+                            $error_msg = "السيرة الذاتية يجب أن تكون PDF أو DOC أو DOCX صالحًا وألا يتجاوز حجمها 5 ميغابايت.";
+                        } else {
+                            $extension = strtolower(pathinfo($_FILES["cv"]["name"], PATHINFO_EXTENSION));
                             $upload_dir = "uploads/";
-
-                            if (!is_dir($upload_dir)) {
-                                mkdir($upload_dir, 0777, true);
-                            }
-
-                            $extension = strtolower(
-                                pathinfo(
-                                    $_FILES["cv"]["name"],
-                                    PATHINFO_EXTENSION
-                                )
-                            );
-
-                            $allowed_extensions = [
-                                "pdf",
-                                "doc",
-                                "docx"
-                            ];
-
-                            if (in_array($extension, $allowed_extensions, true)) {
-
-                                $cv_name =
-                                    time() .
-                                    "_" .
-                                    bin2hex(random_bytes(5)) .
-                                    "." .
-                                    $extension;
-
-                                $cv_path = $upload_dir . $cv_name;
-
-                                if (!move_uploaded_file(
-                                    $_FILES["cv"]["tmp_name"],
-                                    $cv_path
-                                )) {
-                                    $cv_name = "";
-                                }
+                            if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
+                            $cv_name = time() . "_" . bin2hex(random_bytes(5)) . "." . $extension;
+                            $cv_path = $upload_dir . $cv_name;
+                            if (!move_uploaded_file($_FILES["cv"]["tmp_name"], $cv_path)) {
+                                $cv_name = "";
+                                $error_msg = "تعذر حفظ السيرة الذاتية المرفقة.";
                             }
                         }
                     }
-
+                    if ($error_msg === "") {
                     $hashed_password = password_hash(
                         $password,
                         PASSWORD_DEFAULT
@@ -305,9 +277,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     if (!$stmt) {
 
-                        $error_msg =
-                            "حدث خطأ أثناء تجهيز إضافة الحساب: " .
-                            $conn->error;
+                        error_log('SEAWORK registration prepare failed: ' . $conn->error);
+                        $error_msg = "تعذر إكمال إنشاء الحساب حالياً. حاول مرة أخرى لاحقاً.";
 
                     } else {
 
@@ -342,12 +313,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                         } else {
 
-                            $error_msg =
-                                "تعذر حفظ الحساب في قاعدة البيانات: " .
-                                $stmt->error;
+                            error_log('SEAWORK registration execute failed: ' . $stmt->error);
+                            $error_msg = "تعذر إكمال إنشاء الحساب حالياً. حاول مرة أخرى لاحقاً.";
                         }
 
                         $stmt->close();
+                    }
                     }
                 }
 

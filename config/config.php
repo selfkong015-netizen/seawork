@@ -32,6 +32,65 @@ function app_url(string $path = ''): string {
     return $base . '/' . ltrim($path, '/');
 }
 
+function validate_docx_ooxml_file(string $path): bool {
+    if (!class_exists(PharData::class)) return false;
+    $temporary_path = tempnam(sys_get_temp_dir(), 'seawork_docx_');
+    if ($temporary_path === false) return false;
+    $archive_path = $temporary_path . '.zip';
+    if (!rename($temporary_path, $archive_path)) {
+        @unlink($temporary_path);
+        return false;
+    }
+
+    try {
+        if (!copy($path, $archive_path)) return false;
+        $archive_path = realpath($archive_path) ?: $archive_path;
+        $archive = new PharData($archive_path);
+        if (!$archive->offsetExists('[Content_Types].xml') || !$archive->offsetExists('word/document.xml')) return false;
+
+        $content_types_info = $archive['[Content_Types].xml'];
+        $document_info = $archive['word/document.xml'];
+        if ($content_types_info->getSize() > 1048576 || $document_info->getSize() > 5242880) return false;
+
+        $content_types = file_get_contents('phar://' . $archive_path . '/[Content_Types].xml');
+        $document_xml = file_get_contents('phar://' . $archive_path . '/word/document.xml');
+        if ($content_types === false || $document_xml === false) return false;
+
+        return str_contains($content_types, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml')
+            && preg_match('~<Types(?:\s|>)~', $content_types) === 1
+            && preg_match('~<(?:[A-Za-z0-9_.-]+:)?document(?:\s|>)~', $document_xml) === 1;
+    } catch (Throwable $exception) {
+        return false;
+    } finally {
+        @unlink($archive_path);
+    }
+}
+
+function validate_cv_upload(array $file, int $max_bytes = 5242880): bool {
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return false;
+    $tmp = (string)($file['tmp_name'] ?? '');
+    if ($tmp === '' || !is_uploaded_file($tmp)) return false;
+    $size = (int)($file['size'] ?? 0);
+    if ($size < 1 || $size > $max_bytes) return false;
+
+    $extension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
+    if ($extension === 'docx') {
+        $docx_mimes = [
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/zip',
+            'application/x-zip-compressed',
+        ];
+        return in_array($mime, $docx_mimes, true) && validate_docx_ooxml_file($tmp);
+    }
+
+    $allowed = [
+        'pdf' => ['application/pdf'],
+        'doc' => ['application/msword', 'application/x-ole-storage'],
+    ];
+    return isset($allowed[$extension]) && in_array($mime, $allowed[$extension], true);
+}
+
 function e(mixed $value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }

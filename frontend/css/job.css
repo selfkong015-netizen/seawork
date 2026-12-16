@@ -1568,7 +1568,7 @@ body.light-mode .hero p {
 
 /* الأزرار العامة في الوضع المضيء */
 body.light-mode .btn,
-body.light-mode button:not(.close-btn):not(.hamburger-btn):not(.lang-btn):not(.tab-btn-applications):not(.tab-btn-users):not(.tab-btn-companies):not(.tab-btn-jobs):not(.tab-btn-posts):not(.tab-btn-export_backup):not(.tab-btn-admins),
+body.light-mode button:not(.close-btn):not(.hamburger-btn):not(.lang-btn):not(.tab-btn-applications):not(.tab-btn-users):not(.tab-btn-companies):not(.tab-btn-jobs):not(.tab-btn-posts):not(.tab-btn-export_backup):not(.tab-btn-admins):not(.strip-header):not(.btn-forum-secondary):not(.btn-new-topic),
 body.light-mode .btn-primary,
 body.light-mode input[type="submit"],
 body.light-mode .manager-primary {
@@ -1580,7 +1580,7 @@ body.light-mode .manager-primary {
 }
 
 body.light-mode .btn:hover,
-body.light-mode button:not(.close-btn):not(.hamburger-btn):not(.lang-btn):not(.tab-btn-applications):not(.tab-btn-users):not(.tab-btn-companies):not(.tab-btn-jobs):not(.tab-btn-posts):not(.tab-btn-export_backup):not(.tab-btn-admins):hover,
+body.light-mode button:not(.close-btn):not(.hamburger-btn):not(.lang-btn):not(.tab-btn-applications):not(.tab-btn-users):not(.tab-btn-companies):not(.tab-btn-jobs):not(.tab-btn-posts):not(.tab-btn-export_backup):not(.tab-btn-admins):not(.strip-header):not(.btn-forum-secondary):not(.btn-new-topic):hover,
 body.light-mode input[type="submit"]:hover,
 body.light-mode .manager-primary:hover {
     background: linear-gradient(135deg, #59391e, #3d2412) !important;

@@ -83,6 +83,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
                     $job_stmt->bind_result($tmp_jid, $job_title, $company_name, $job_owner_admin_id);
                     $job_stmt->fetch();
 
+                    /* قفل موزع يَسلسل الطلبات المتزامنة لنفس المستخدم والوظيفة. */
+                    $application_lock_name = 'seawork_apply_' . $user_id . '_' . $job_id;
+                    $application_lock_acquired = false;
+                    $lock_stmt = $conn->prepare('SELECT GET_LOCK(?, 5)');
+                    if ($lock_stmt) {
+                        $lock_stmt->bind_param('s', $application_lock_name);
+                        if ($lock_stmt->execute()) {
+                            $lock_stmt->bind_result($lock_result);
+                            $lock_stmt->fetch();
+                            $application_lock_acquired = ((int)$lock_result === 1);
+                        }
+                        $lock_stmt->close();
+                    }
+                    if (!$application_lock_acquired) {
+                        $message = "تعذر تأمين الطلب الآن؛ أعد المحاولة بعد قليل.";
+                        $message_type = "error";
+                    }
+
                     /* منع إرسال طلب مكرر بينما يوجد طلب قيد الانتظار أو مقبول */
                     $dup = $conn->prepare(
                         "SELECT app_id, status
@@ -92,9 +110,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
                          LIMIT 1"
                     );
 
-                    $can_apply = true;
+                    $can_apply = $application_lock_acquired;
 
-                    if ($dup) {
+                    if ($dup && $application_lock_acquired) {
                         $dup->bind_param('ii', $user_id, $job_id);
                         $dup->execute();
                         $dup->store_result();
@@ -142,10 +160,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
                                         )
                                     );
 
-                                    $allowed = ['pdf', 'doc', 'docx'];
-
-                                    if (!in_array($extension, $allowed, true)) {
-                                        $message = "المرفق يجب أن يكون PDF أو DOC أو DOCX.";
+                                    if (!validate_cv_upload($_FILES['application_cv'])) {
+                                        $message = "المرفق يجب أن يكون PDF أو DOC أو DOCX صالحًا وألا يتجاوز 5 ميغابايت.";
                                         $message_type = "error";
                                         $can_apply = false;
                                     } else {
@@ -210,6 +226,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
                                     $insert->close();
                                 }
                             }
+                        }
+                    }
+
+                    if ($application_lock_acquired) {
+                        $release_stmt = $conn->prepare('SELECT RELEASE_LOCK(?)');
+                        if ($release_stmt) {
+                            $release_stmt->bind_param('s', $application_lock_name);
+                            $release_stmt->execute();
+                            $release_stmt->close();
                         }
                     }
                 }
@@ -544,7 +569,7 @@ if ($result) {
                     $isLoggedIn = isset($_SESSION['user_id']);
                     ?>
 
-                    <div class="job-card">
+                    <div class="job-card" id="job-<?= $jobId ?>" data-search="<?= htmlspecialchars(trim($job['job_title'] . ' ' . $job['company_name'] . ' ' . $job['location']), ENT_QUOTES, 'UTF-8') ?>">
 
                         <h2>
                             <?= htmlspecialchars($job['job_title'], ENT_QUOTES, 'UTF-8') ?>
@@ -562,7 +587,7 @@ if ($result) {
                                 : 'غير محدد' ?>
                         </p>
 
-                        <?php if (!empty($job['document'])): ?>
+                        <?php if (!empty($job['official_document'])): ?>
                             <p>
                                 <strong>🛡️ حالة الشركة:</strong>
                                 <span style="color:#198754;font-weight:bold;">وثيقة رسمية مرفقة</span>
@@ -581,7 +606,7 @@ if ($result) {
                             <button
                                 type="button"
                                 class="job-details-btn"
-                                onclick="toggleBox('job-<?= $jobId ?>')"
+                                onclick="toggleBox('job-details-<?= $jobId ?>')"
                             >
                                 عرض تفاصيل الوظيفة
                             </button>
@@ -610,7 +635,7 @@ if ($result) {
 
                         </div>
 
-                        <div id="job-<?= $jobId ?>" class="job-full-details" style="display:none;">
+                        <div id="job-details-<?= $jobId ?>" class="job-full-details" style="display:none;">
                             <hr>
                             <h3>تفاصيل الوظيفة</h3>
 
@@ -620,7 +645,7 @@ if ($result) {
                             <p><strong>💼 المسمى الوظيفي:</strong> <?= htmlspecialchars($job['job_title'], ENT_QUOTES, 'UTF-8') ?></p>
                             <p><strong>💰 الراتب:</strong> <?= $job['salary'] !== '' ? htmlspecialchars($job['salary'], ENT_QUOTES, 'UTF-8') : 'غير محدد' ?></p>
 
-                            <?php if (!empty($job['document'])): ?>
+                            <?php if (!empty($job['official_document'])): ?>
                                 <p>
                                     <strong>🛡️ التحقق:</strong>
                                     <span style="color:#198754;font-weight:bold;">الشركة أرفقت وثيقة رسمية</span>
@@ -633,6 +658,10 @@ if ($result) {
                     </div>
 
                 <?php endforeach; ?>
+
+                <div id="job-search-empty" class="no-jobs" style="display:none;">
+                    <h3>لا توجد وظائف تطابق عبارة البحث.</h3>
+                </div>
 
             <?php else: ?>
 
@@ -712,6 +741,27 @@ if ($result) {
 <?php include 'includes/footer.php'; ?>
 
 <script>
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    const query = (params.get('search') || '').trim().toLocaleLowerCase();
+    if (!query) return;
+
+    const cards = Array.from(document.querySelectorAll('.job-card[data-search]'));
+    let visibleCount = 0;
+    cards.forEach((card) => {
+        const matches = (card.dataset.search || '').toLocaleLowerCase().includes(query);
+        card.style.display = matches ? '' : 'none';
+        if (matches) visibleCount++;
+    });
+    const emptyState = document.getElementById('job-search-empty');
+    if (emptyState) emptyState.style.display = visibleCount ? 'none' : '';
+
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target && target.classList.contains('job-card') && target.style.display !== 'none') {
+        requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+    }
+})();
+
 function toggleBox(id) {
     const box = document.getElementById(id);
     if (!box) return;

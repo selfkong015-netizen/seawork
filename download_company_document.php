@@ -1,13 +1,38 @@
 <?php
 
 session_start();
+require_once __DIR__ . "/config/config.php";
 
-if (!isset($_SESSION["admin_id"])) {
+if (empty($_SESSION["manager_logged_in"]) || $_SESSION["manager_logged_in"] !== true || empty($_SESSION["admin_id"])) {
     http_response_code(403);
     exit("غير مصرح.");
 }
 
-include "config/config.php";
+$admin_id = (int)$_SESSION["admin_id"];
+$admin_stmt = $conn->prepare("SELECT admin_id, is_main, perm_applications FROM iadmins WHERE admin_id = ? LIMIT 1");
+if (!$admin_stmt) {
+    http_response_code(403);
+    exit("تعذر التحقق من صلاحية المدير.");
+}
+$admin_stmt->bind_param("i", $admin_id);
+$admin_stmt->execute();
+$admin_result = $admin_stmt->get_result();
+$admin_row = $admin_result ? $admin_result->fetch_assoc() : null;
+$admin_stmt->close();
+if (!$admin_row) {
+    http_response_code(403);
+    exit("تعذر التحقق من صلاحية المدير.");
+}
+$is_main_admin = (int)($admin_row["is_main"] ?? 0) === 1;
+if (!$is_main_admin) {
+    $first_result = $conn->query("SELECT MIN(admin_id) AS first_id FROM iadmins");
+    $first_row = $first_result ? $first_result->fetch_assoc() : null;
+    $is_main_admin = $first_row && (int)$first_row["first_id"] === $admin_id;
+}
+if (!$is_main_admin && (int)($admin_row["perm_applications"] ?? 0) !== 1) {
+    http_response_code(403);
+    exit("ليس لديك صلاحية الوصول إلى وثائق طلبات التقديم.");
+}
 
 $app_id = filter_input(
     INPUT_GET,
@@ -20,6 +45,7 @@ if (!$app_id) {
     exit("طلب غير صالح.");
 }
 
+$scope_sql = $is_main_admin ? "" : " AND j.owner_admin_id = ?";
 $stmt = $conn->prepare("
     SELECT e.official_document
     FROM iapplications AS a
@@ -27,7 +53,7 @@ $stmt = $conn->prepare("
         ON j.job_id = a.job_id
     INNER JOIN iemployers AS e
         ON e.employer_id = j.employer_id
-    WHERE a.app_id = ?
+    WHERE a.app_id = ?$scope_sql
     LIMIT 1
 ");
 
@@ -36,7 +62,11 @@ if (!$stmt) {
     exit("تعذر تجهيز الطلب.");
 }
 
-$stmt->bind_param("i", $app_id);
+if ($is_main_admin) {
+    $stmt->bind_param("i", $app_id);
+} else {
+    $stmt->bind_param("ii", $app_id, $admin_id);
+}
 $stmt->execute();
 $result = $stmt->get_result();
 $row = $result->fetch_assoc();
@@ -52,7 +82,8 @@ $filename = basename($relative_path);
 
 if (
     $filename === "" ||
-    !preg_match('/^company_[a-f0-9]{32}\.(pdf|jpg|png)$/i', $filename)
+    !preg_match('/^company_[a-f0-9]{32}\.(pdf|jpg|png)$/i', $filename) ||
+    !preg_match('#\Auploads/company_documents/company_[a-f0-9]{32}\.(pdf|jpg|png)\z#i', str_replace('\\', '/', $relative_path))
 ) {
     http_response_code(404);
     exit("الوثيقة غير صالحة.");

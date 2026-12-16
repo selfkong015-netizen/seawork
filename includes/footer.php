@@ -18,9 +18,6 @@
                 منصة SEAWORK هي البوابة الرقمية الأولى لربط الكفاءات والباحثين عن العمل بأفضل الشركات والمؤسسات التجارية في المنطقة.
             </p>
             <div class="social-links">
-                <a href="#" aria-label="Twitter" title="تويتر">🌐</a>
-                <a href="#" aria-label="LinkedIn" title="لينكد إن">💼</a>
-                <a href="#" aria-label="Facebook" title="فيسبوك">📘</a>
                 <a href="https://wa.me/967774316070" target="_blank" aria-label="WhatsApp" title="واتساب">💬</a>
             </div>
         </div>
@@ -64,9 +61,9 @@
         <div class="footer-bottom-container">
             <p>© <?= date('Y') ?> <strong>SEAWORK</strong>. جميع الحقوق محفوظة.</p>
             <div class="legal-links">
-                <a href="#">سياسة الخصوصية</a> • 
-                <a href="#">شروط الاستخدام</a> • 
-                <a href="#">مركز المساعدة</a>
+                <a href="/policies.php#privacy">سياسة الخصوصية</a> •
+                <a href="/policies.php#terms">شروط الاستخدام</a> •
+                <a href="/policies.php#help">مركز المساعدة</a>
             </div>
         </div>
     </div>

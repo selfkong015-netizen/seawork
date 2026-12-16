@@ -2,24 +2,55 @@
 /**
  * EXPORT CENTER - مركز تصدير التقارير المالية والإدارية المتقدم
  * منصة SeaWork المتكاملة
- * يدعم التصدير بصيغ PDF (Print Ready), Excel XLSX, CSV مع التصفية الشاملة
+ * يدعم التصدير بصيغ PDF (Print Ready), Excel-compatible XLS, CSV مع التصفية الشاملة
  */
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/config/config.php';
-require_once __DIR__ . '/modules/accounting_module.php';
-require_once __DIR__ . '/modules/hr_module.php';
 
-// التحقق من صلاحية الوصول
-if (empty($_SESSION['manager_logged_in']) && empty($_SESSION['admin_id'])) {
-    header("Location: /manger.php");
-    exit;
+// لا يُسمح بالدخول اعتماداً على وجود معرّف جلسة وحده.
+if (empty($_SESSION['manager_logged_in']) || $_SESSION['manager_logged_in'] !== true) {
+    http_response_code(403);
+    exit('غير مصرح.');
 }
 
-$admin_id = $_SESSION['admin_id'] ?? 0;
+$manager_login = (string)($_SESSION['manager_login'] ?? '');
+$admin_stmt = $conn->prepare("SELECT admin_id, is_main, perm_export_backup, perm_accounting, perm_hr FROM iadmins WHERE username = ? OR email = ? LIMIT 1");
+if (!$admin_stmt) {
+    http_response_code(403);
+    exit('تعذر التحقق من صلاحيات المدير.');
+}
+$admin_stmt->bind_param('ss', $manager_login, $manager_login);
+$admin_stmt->execute();
+$admin_result = $admin_stmt->get_result();
+$admin_row = $admin_result && $admin_result->num_rows === 1 ? $admin_result->fetch_assoc() : null;
+$admin_stmt->close();
+if (!$admin_row) {
+    http_response_code(403);
+    exit('تعذر التحقق من صلاحيات المدير.');
+}
+
+$admin_id = (int)$admin_row['admin_id'];
+$is_main_admin = (int)($admin_row['is_main'] ?? 0) === 1;
+if (!$is_main_admin) {
+    $first_result = $conn->query("SELECT MIN(admin_id) AS first_id FROM iadmins");
+    $first_row = $first_result ? $first_result->fetch_assoc() : null;
+    $is_main_admin = $first_row && (int)$first_row['first_id'] === $admin_id;
+}
+
 $report_type = $_GET['report_type'] ?? 'comprehensive';
+if (!$is_main_admin) {
+    $required_permission = $report_type === 'payroll' ? 'perm_hr' : 'perm_accounting';
+    if ((int)($admin_row['perm_export_backup'] ?? 0) !== 1 || (int)($admin_row[$required_permission] ?? 0) !== 1) {
+        http_response_code(403);
+        exit('ليس لديك صلاحية تصدير هذا التقرير.');
+    }
+}
+
+require_once __DIR__ . '/modules/accounting_module.php';
+require_once __DIR__ . '/modules/hr_module.php';
 $format      = $_GET['format'] ?? 'html'; // html, csv, excel, pdf
 $date_filter = $_GET['date_filter'] ?? 'all'; // today, specific, range, month, year, all
 $specific_date = $_GET['specific_date'] ?? date('Y-m-d');
@@ -151,8 +182,12 @@ switch ($report_type) {
                        COALESCE(SUM(d.debit_amount), 0) AS total_deb,
                        COALESCE(SUM(d.credit_amount), 0) AS total_crd
                 FROM acc_accounts a
-                LEFT JOIN acc_journal_entry_details d ON a.account_id = d.account_id
-                LEFT JOIN acc_journal_entries e ON d.entry_id = e.entry_id AND e.status = 'posted' AND $where_date_entries
+                LEFT JOIN (
+                    SELECT d.account_id, d.debit_amount, d.credit_amount
+                    FROM acc_journal_entry_details d
+                    INNER JOIN acc_journal_entries e ON d.entry_id = e.entry_id
+                    WHERE e.status = 'posted' AND $where_date_entries
+                ) AS d ON a.account_id = d.account_id
                 GROUP BY a.account_id
                 ORDER BY a.account_code ASC";
         $r = $conn->query($sql);
@@ -182,13 +217,21 @@ if ($format === 'csv') {
     fputcsv($output, []);
     fputcsv($output, $headers);
     foreach ($rows as $row) {
-        fputcsv($output, $row);
+        $safe_row = array_map(static function ($value) {
+            $value = (string)$value;
+            $trimmed = ltrim($value, " \t\r\n");
+            if (!is_numeric($trimmed) && preg_match('/^[=+@\-\t\r\n]/', $trimmed)) {
+                return "'" . $value;
+            }
+            return $value;
+        }, $row);
+        fputcsv($output, $safe_row);
     }
     fclose($output);
     exit;
 }
 
-// 2. تصدير Excel (XLSX / XML Spreadsheet)
+// 2. تصدير Excel بصيغة HTML متوافقة مع XLS
 if ($format === 'excel') {
     header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
     header('Content-Disposition: attachment; filename="report_' . $report_type . '_' . date('Ymd_His') . '.xls"');
@@ -393,7 +436,7 @@ if ($format === 'excel') {
         <div class="btn-group">
             <a href="/manger.php" class="btn btn-outline">⬅️ عودة للوحة المدير</a>
             <button onclick="window.print()" class="btn btn-pdf">🖨️ طباعة / حفظ كـ PDF</button>
-            <a href="?<?= http_build_query(array_merge($_GET, ['format' => 'excel'])) ?>" class="btn btn-excel">📗 تصدير Excel XLSX</a>
+            <a href="?<?= http_build_query(array_merge($_GET, ['format' => 'excel'])) ?>" class="btn btn-excel">📗 تصدير Excel متوافق (.xls)</a>
             <a href="?<?= http_build_query(array_merge($_GET, ['format' => 'csv'])) ?>" class="btn btn-success">📄 تصدير CSV</a>
         </div>
     </div>

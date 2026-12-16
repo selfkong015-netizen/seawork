@@ -6,7 +6,7 @@
     <title>حول الموقع - SEAWORK</title>
    
     <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.1">
-    <link href="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css](https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css)" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
    
     <style>
         .about-section {

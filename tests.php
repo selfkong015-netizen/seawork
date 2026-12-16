@@ -48,7 +48,7 @@ require_once __DIR__ . '/config/config.php';
                 <h3>اختبار تطوير الويب الشامل (Full-Stack)</h3>
                 <p>تقييم مهارات HTML5, CSS3, JavaScript ES6, PHP, ومعمارية RESTful APIs وتصميم قواعد البيانات.</p>
                 <div class="test-meta">
-                    <span>⏱️ 10 أسئلة هادفة</span>
+                    <span>⏱️ 4 أسئلة</span>
                     <span>⭐ 100 نقطة</span>
                 </div>
                 <button type="button" onclick="startPracticalTest('web_dev')" class="start-test-btn">
@@ -65,7 +65,7 @@ require_once __DIR__ . '/config/config.php';
                 <h3>اختبار الأمن السيبراني وحماية البيانات</h3>
                 <p>اختبار المهارات العملي في اكتشاف الثغرات (OWASP), التشفير، الجدران النارية، وتأمين السيرفرات.</p>
                 <div class="test-meta">
-                    <span>⏱️ 8 أسئلة هادفة</span>
+                    <span>⏱️ 3 أسئلة</span>
                     <span>⭐ 100 نقطة</span>
                 </div>
                 <button type="button" onclick="startPracticalTest('cyber_sec')" class="start-test-btn">
@@ -82,7 +82,7 @@ require_once __DIR__ . '/config/config.php';
                 <h3>اختبار البرمجة بلغة بايثون والذكاء الاصطناعي</h3>
                 <p>تقييم التعامل مع خوارزميات الذكاء الاصطناعي، مكتبات البيانات Pandas/NumPy والـ Machine Learning.</p>
                 <div class="test-meta">
-                    <span>⏱️ 8 أسئلة هادفة</span>
+                    <span>⏱️ 2 أسئلة</span>
                     <span>⭐ 100 نقطة</span>
                 </div>
                 <button type="button" onclick="startPracticalTest('python_ai')" class="start-test-btn">
@@ -99,7 +99,7 @@ require_once __DIR__ . '/config/config.php';
                 <h3>اختبار إدارة الشبكات والحوسبة السحابية</h3>
                 <p>قياس مهارات البروتوكولات TCP/IP, السيرفرات، معمارية Cloud Computing والـ Virtualization.</p>
                 <div class="test-meta">
-                    <span>⏱️ 8 أسئلة هادفة</span>
+                    <span>⏱️ 2 أسئلة</span>
                     <span>⭐ 100 نقطة</span>
                 </div>
                 <button type="button" onclick="startPracticalTest('networking')" class="start-test-btn">
@@ -116,7 +116,7 @@ require_once __DIR__ . '/config/config.php';
                 <h3>اختبار إدارة قواعد البيانات MySQL/PostgreSQL</h3>
                 <p>اختبار استعلامات SQL المتقدمة، الفهرسة Indexing، المعاملات Transactions، وتحسين الأداء.</p>
                 <div class="test-meta">
-                    <span>⏱️ 8 أسئلة هادفة</span>
+                    <span>⏱️ 2 أسئلة</span>
                     <span>⭐ 100 نقطة</span>
                 </div>
                 <button type="button" onclick="startPracticalTest('database')" class="start-test-btn">
@@ -133,7 +133,7 @@ require_once __DIR__ . '/config/config.php';
                 <h3>اختبار إدارة المشاريع الاحترافية (PMP & Agile)</h3>
                 <p>تقييم مهارات التخطيط الاستراتيجي، إدارة المخاطر، جدولة المهام، ومنهجيات Scrum/Agile الحديثة.</p>
                 <div class="test-meta">
-                    <span>⏱️ 8 أسئلة هادفة</span>
+                    <span>⏱️ 2 أسئلة</span>
                     <span>⭐ 100 نقطة</span>
                 </div>
                 <button type="button" onclick="startPracticalTest('project_mgmt')" class="start-test-btn">
@@ -150,7 +150,7 @@ require_once __DIR__ . '/config/config.php';
                 <h3>اختبار إدارة الموارد البشرية (HR & Talent Acquisition)</h3>
                 <p>قياس مهارات استقطاب الكفاءات، تحليل المقابلات، تقييم الأداء، وقوانين العمل الإدارية.</p>
                 <div class="test-meta">
-                    <span>⏱️ 8 أسئلة هادفة</span>
+                    <span>⏱️ 2 أسئلة</span>
                     <span>⭐ 100 نقطة</span>
                 </div>
                 <button type="button" onclick="startPracticalTest('hr_mgmt')" class="start-test-btn">
@@ -167,7 +167,7 @@ require_once __DIR__ . '/config/config.php';
                 <h3>اختبار التسويق الرقمي وتحليل الحملات</h3>
                 <p>تقييم استراتيجيات SEO, التسويق عبر وسائل التواصل، تحليل البيانات وتحسين معدلات التحويل (CRO).</p>
                 <div class="test-meta">
-                    <span>⏱️ 8 أسئلة هادفة</span>
+                    <span>⏱️ 2 أسئلة</span>
                     <span>⭐ 100 نقطة</span>
                 </div>
                 <button type="button" onclick="startPracticalTest('digital_mkt')" class="start-test-btn">
@@ -255,7 +255,7 @@ require_once __DIR__ . '/config/config.php';
         </div>
 
         <div class="sync-status-box" id="resultSyncStatusBox">
-            <span>✨ تم إضافة النتيجة وتحديث <strong>خريطة إنجازاتك التفاعلية</strong> في ملفك الشخصي بنجاح!</span>
+            <span>جارٍ التحقق من النتيجة وحفظها في ملفك الشخصي...</span>
         </div>
 
         <div class="result-modal-actions">

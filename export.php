@@ -15,18 +15,21 @@ $admin_row = null;
 $check_admin = $conn->prepare("SELECT * FROM iadmins WHERE username = ? OR email = ? LIMIT 1");
 if ($check_admin) {
     $check_admin->bind_param('ss', $login_user, $login_user);
-    $check_admin->execute();
-    $res = $check_admin->get_result();
-    if ($res && $res->num_rows === 1) {
-        $admin_row = $res->fetch_assoc();
+    if ($check_admin->execute()) {
+        $res = $check_admin->get_result();
+        if ($res && $res->num_rows === 1) {
+            $admin_row = $res->fetch_assoc();
+        }
     }
     $check_admin->close();
 }
 
-$has_export_perm = true;
-if ($admin_row && isset($admin_row['perm_export_backup'])) {
-    $has_export_perm = ((int)$admin_row['perm_export_backup'] === 1);
+if (!$admin_row) {
+    http_response_code(403);
+    exit("عذراً، تعذر التحقق من حساب المدير.");
 }
+
+$has_export_perm = isset($admin_row['perm_export_backup']) && (int)$admin_row['perm_export_backup'] === 1;
 
 if (!$has_export_perm) {
     die("عذراً، ليس لديك صلاحية استخدام أدوات التصدير والنسخ الاحتياطي.");
@@ -129,7 +132,7 @@ if ($action === 'export_report') {
                 LEFT JOIN iuesrs u ON u.user_id = a.user_id WHERE 1=1";
 
         if (!$is_main_admin) {
-            $sql .= " AND (j.owner_admin_id = {$current_admin_id} OR a.owner_admin_id = {$current_admin_id})";
+            $sql .= " AND j.owner_admin_id = {$current_admin_id}";
         }
 
         if (!empty($from_date)) {
@@ -276,53 +279,6 @@ if ($action === 'export_report') {
             <?php endif; ?>
             </tbody>
         </table>
-        if (!empty($to_date)) {
-            $sql .= " AND DATE(a.created_at) <= '" . $conn->real_escape_string($to_date) . "'";
-        }
-        $sql .= " ORDER BY a.app_id DESC";
-
-        $res = $conn->query($sql);
-        ?>
-        <table>
-            <thead>
-                <tr>
-                    <th>رقم الطلب</th>
-                    <th>اسم المتقدم</th>
-                    <th>البريد الإلكتروني</th>
-                    <th>الوظيفة المتقدم عليها</th>
-                    <th>الشركة</th>
-                    <th>الخبرة</th>
-                    <th>رسالة التقديم</th>
-                    <th>الحالة</th>
-                    <th>التاريخ</th>
-                </tr>
-            </thead>
-            <tbody>
-            <?php if ($res && $res->num_rows > 0): ?>
-                <?php while ($r = $res->fetch_assoc()): ?>
-                    <?php
-                    $status_str = $r['status'] === 'accepted' ? 'مقبول' : ($r['status'] === 'rejected' ? 'مرفوض' : 'قيد المراجعة');
-                    $name = !empty($r['real_username']) ? $r['real_username'] : $r['applicant_name'];
-                    $email = !empty($r['real_email']) ? $r['real_email'] : $r['applicant_email'];
-                    ?>
-                    <tr>
-                        <td><?= (int)$r['app_id'] ?></td>
-                        <td><?= h($name) ?></td>
-                        <td><?= h($email) ?></td>
-                        <td><?= h($r['job_title']) ?></td>
-                        <td><?= h($r['job_company']) ?></td>
-                        <td><?= h($r['applicant_experience']) ?></td>
-                        <td><?= h($r['applicant_message']) ?></td>
-                        <td><?= $status_str ?></td>
-                        <td><?= h($r['created_at'] ?? '-') ?></td>
-                    </tr>
-                <?php endwhile; ?>
-            <?php else: ?>
-                <tr><td colspan="9" style="text-align:center;">لا توجد بيانات مطابقة ضمن هذه الفترة.</td></tr>
-            <?php endif; ?>
-            </tbody>
-        </table>
-
     <?php elseif ($type === 'users'): ?>
         <?php
         $sql = "SELECT * FROM iuesrs WHERE 1=1";
@@ -429,8 +385,14 @@ if ($action === 'export_user_dossier') {
     $user_id = (int)($_REQUEST['user_id'] ?? 0);
     $format = strtolower($_REQUEST['format'] ?? 'word');
 
+    if (!$is_main_admin) {
+        http_response_code(403);
+        exit("تصدير الملف الشامل للمستخدمين متاح للمدير الرئيسي فقط.");
+    }
+
     if ($user_id <= 0) {
-        die("يرجى اختيار مستخدم صحيح لتصدير كافة بياناته.");
+        http_response_code(400);
+        exit("يرجى اختيار مستخدم صحيح لتصدير كافة بياناته.");
     }
 
     $u_stmt = $conn->prepare("SELECT * FROM iuesrs WHERE user_id = ? LIMIT 1");
@@ -610,6 +572,13 @@ if ($action === 'db_backup') {
    4. استعادة قاعدة البيانات (Database Restore from .sql)
    ========================================================= */
 if ($action === 'db_restore') {
+    $expected_token = (string)($_SESSION['csrf_token'] ?? '');
+    $submitted_token = (string)($_POST['csrf_token'] ?? '');
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $expected_token === '' || !hash_equals($expected_token, $submitted_token)) {
+        http_response_code(403);
+        exit('تعذر التحقق من طلب الاستعادة. أعد تحميل لوحة المدير وحاول مجدداً.');
+    }
+
     if (!$is_main_admin) {
         die("عذراً، استعادة النسخة الاحتياطية للنظام مخصصة حصرياً للمدير الرئيسي.");
     }

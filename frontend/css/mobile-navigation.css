@@ -24,7 +24,7 @@
    ======================================================== */
 @media (max-width: 768px) {
     body {
-        padding-bottom: 78px !important;
+        padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     .seawork-mobile-bottom-nav {
@@ -33,7 +33,7 @@
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        height: 64px !important;
+        height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
         background: rgba(15, 23, 42, 0.94) !important;
         backdrop-filter: blur(16px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
@@ -44,8 +44,7 @@
         justify-content: space-around !important;
         z-index: 999999 !important;
         direction: rtl !important;
-        padding: 0 8px !important;
-        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+        padding: 0 8px env(safe-area-inset-bottom, 0px) !important;
         margin: 0 !important;
         box-sizing: border-box !important;
         user-select: none !important;
@@ -97,6 +96,13 @@
         transform: scale(0.92);
     }
 
+    .seawork-mob-nav-item:focus-visible,
+    .seawork-mob-center-slot:focus-visible {
+        outline: 3px solid #38bdf8;
+        outline-offset: -4px;
+        border-radius: 12px;
+    }
+
     /* حالة الصفحة النشطة Active State */
     .seawork-mob-nav-item.active {
         color: #00c6ff !important;
@@ -139,8 +145,8 @@
     }
 
     .seawork-mob-center-btn {
-        width: 52px;
-        height: 52px;
+        width: 48px;
+        height: 48px;
         border-radius: 50%;
         background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
         border: 3.5px solid #0f172a;
@@ -151,7 +157,7 @@
         color: #ffffff !important;
         font-size: 24px;
         font-weight: bold;
-        transform: translateY(-16px);
+        transform: translateY(-12px);
         transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease;
         cursor: pointer;
         outline: none;
@@ -159,7 +165,7 @@
     }
 
     .seawork-mob-center-btn:active {
-        transform: translateY(-12px) scale(0.92);
+        transform: translateY(-9px) scale(0.94);
         box-shadow: 0 0 10px rgba(0, 198, 255, 0.7);
     }
 
@@ -167,8 +173,39 @@
         font-size: 11px;
         font-weight: 700;
         color: #38bdf8;
-        margin-top: -12px;
+        margin-top: -8px;
         white-space: nowrap;
         text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+}
+
+@media (max-width: 768px) {
+    body.light-mode .seawork-mobile-bottom-nav {
+        background: rgba(255, 255, 255, 0.96) !important;
+        border-top-color: rgba(71, 85, 105, 0.18) !important;
+        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.10) !important;
+    }
+
+    body.light-mode .seawork-mob-nav-item {
+        color: #64748b !important;
+    }
+
+    body.light-mode .seawork-mob-nav-item.active,
+    body.light-mode .seawork-mob-nav-item.active .nav-label {
+        color: #0759c7 !important;
+    }
+
+    body.light-mode .seawork-mob-center-btn {
+        border-color: #ffffff;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .seawork-mobile-bottom-nav *,
+    .seawork-mobile-bottom-nav *::before,
+    .seawork-mobile-bottom-nav *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

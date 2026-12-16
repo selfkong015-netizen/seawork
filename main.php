@@ -69,23 +69,20 @@ if (isset($conn) && $conn) {
 }
 
 /* =========================================================
-   آخر نتيجة طلب توظيف للمستخدم
+   سجل طلبات التوظيف للمستخدم
    ========================================================= */
-$application_status = null;
-$application_job = null;
-$application_manager_notes = null;
+$application_history = [];
 
 if (isset($_SESSION['user_id'])) {
 
     $user_id = (int)$_SESSION['user_id'];
 
     $stmt = $conn->prepare(
-        "SELECT a.status, a.manager_notes, j.job_title
+        "SELECT a.status, a.manager_notes, j.job_title, a.app_id
          FROM iapplications AS a
          INNER JOIN ijobs AS j ON j.job_id = a.job_id
          WHERE a.user_id = ?
-         ORDER BY a.app_id DESC
-         LIMIT 1"
+         ORDER BY a.app_id DESC"
     );
 
     if ($stmt) {
@@ -93,13 +90,16 @@ if (isset($_SESSION['user_id'])) {
 
         if ($stmt->execute()) {
             $stmt->store_result();
-            $application_job='';
-            $application_status='';
-            $application_manager_notes='';
-
-            if ($stmt->num_rows === 1) {
-                $stmt->bind_result($application_status, $application_manager_notes, $application_job);
-                $stmt->fetch();
+            $status = $notes = $job_title = '';
+            $application_id = 0;
+            $stmt->bind_result($status, $notes, $job_title, $application_id);
+            while ($stmt->fetch()) {
+                $application_history[] = [
+                    'status' => (string)$status,
+                    'notes' => (string)$notes,
+                    'job_title' => (string)$job_title,
+                    'app_id' => (int)$application_id,
+                ];
             }
         }
 
@@ -234,37 +234,22 @@ if ($posts_res) {
 
 <?php include 'includes/header.php'; ?>
 
-<?php if ($application_status === 'accepted'): ?>
-    <div class="application-result accepted">
-        <div class="result-icon">🎉</div>
-        <h2>مبارك! تم استكمال ملفك </h2>
-        <p>تم استكمال ملفك في وظيفة: <strong><?= htmlspecialchars($application_job, ENT_QUOTES, 'UTF-8') ?></strong></p>
-        <?php if (!empty($application_manager_notes)): ?>
-            <div class="manager-notes-card" style="margin: 15px auto 10px; padding: 16px 20px; background: rgba(46, 204, 113, 0.12); border-right: 5px solid #2ecc71; border-radius: 12px; text-align: right; max-width: 90%;">
-                <h4 style="margin: 0 0 6px 0; color: #1e7e34; font-size: 16px; font-weight: bold; display: flex; align-items: center; gap: 8px;">
-                    <span>📝</span> <span>ملاحظات المقابلة والتعليمات من المدير:</span>
-                </h4>
-                <p style="margin: 0; color: #155724; font-weight: 600; font-size: 15px; line-height: 1.7;">
-                    <?= nl2br(htmlspecialchars($application_manager_notes, ENT_QUOTES, 'UTF-8')) ?>
-                </p>
-            </div>
-        <?php endif; ?>
-        <p style="font-size: 14px; opacity: 0.9; margin-top: 8px;">توابع القبول: يرجى متابعة الملاحظات أعلاه والتواصل مع جهة العمل لاستكمال الوثائق الرسمية والمباشرة.</p>
-    </div>
-<?php elseif ($application_status === 'rejected'): ?>
-    <div class="application-result rejected">
-        <div class="result-icon">💪</div>
-        <h2>لا تيأس!</h2>
-        <p>لم يتم قبول طلبك في وظيفة: <strong><?= htmlspecialchars($application_job, ENT_QUOTES, 'UTF-8') ?></strong></p>
-        <p>حاول مرة أخرى، فهناك فرص أخرى بانتظارك. استمر في التقدم وستصل إلى فرصتك بإذن الله.</p>
-    </div>
-<?php elseif ($application_status === 'pending'): ?>
-    <div class="application-result pending">
-        <div class="result-icon">⏳</div>
-        <h2>طلبك قيد المراجعة</h2>
-        <p>طلبك في وظيفة <strong><?= htmlspecialchars($application_job, ENT_QUOTES, 'UTF-8') ?></strong> وصل إلى إدارة الموقع.</p>
-        <p>سيظهر قرار المدير هنا بعد المراجعة.</p>
-    </div>
+<?php if ($application_history): ?>
+    <section class="application-history" aria-labelledby="applicationHistoryTitle">
+        <h2 id="applicationHistoryTitle">سجل طلباتك</h2>
+        <?php foreach ($application_history as $application):
+            $status_class = in_array($application['status'], ['accepted', 'rejected', 'pending'], true) ? $application['status'] : 'pending';
+            $status_label = ['accepted' => 'مقبول', 'rejected' => 'غير مقبول', 'pending' => 'قيد المراجعة'][$status_class];
+        ?>
+            <article class="application-result <?= htmlspecialchars($status_class, ENT_QUOTES, 'UTF-8') ?>">
+                <h3><?= htmlspecialchars($application['job_title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                <p>رقم الطلب <?= (int)$application['app_id'] ?> · الحالة: <strong><?= $status_label ?></strong></p>
+                <?php if ($application['status'] === 'accepted' && $application['notes'] !== ''): ?>
+                    <div class="manager-notes-card"><strong>ملاحظات جهة العمل</strong><p><?= nl2br(htmlspecialchars($application['notes'], ENT_QUOTES, 'UTF-8')) ?></p></div>
+                <?php endif; ?>
+            </article>
+        <?php endforeach; ?>
+    </section>
 <?php endif; ?>
 
 <?php if ($announcement && !empty($announcement['content'])): ?>
@@ -302,10 +287,17 @@ if ($posts_res) {
          قسم الهيرو الرئيسي المتقدم
          ========================= -->
     <section class="hero">
-        <div class="hero-badge">🚀 المنصة الأولى الموثوقة للتوظيف والأعمال</div>
-        <h1>ابحث عن <span class="gradient-text">وظيفتك المثالية</span> بكل سهولة</h1>
-        <p>انضم إلى أكبر منصة توظيف تفاعلية واستكشف آلاف الفرص الوظيفية المتاحة في كبرى الشركات.</p>
-        
+        <div class="hero-heading-grid">
+            <div class="hero-copy">
+                <div class="hero-badge">🚀 المنصة الأولى الموثوقة للتوظيف والأعمال</div>
+                <h1>ابحث عن <span class="gradient-text">وظيفتك المثالية</span> بكل سهولة</h1>
+                <p>انضم إلى أكبر منصة توظيف تفاعلية واستكشف آلاف الفرص الوظيفية المتاحة في كبرى الشركات.</p>
+            </div>
+            <div class="experience-hero-visual" aria-hidden="true">
+                <img src="/frontend/images/professional-motion.svg" alt="" width="640" height="520" decoding="async">
+            </div>
+        </div>
+
         <!-- ماكنة مساعد التوظيف بالذكاء الاصطناعي (بلورال الذكي) -->
         <div class="plural-ai-widget">
             <div class="plural-ai-header">
@@ -485,6 +477,7 @@ if ($posts_res) {
                     </div>
                 <?php endforeach; ?>
             </div>
+            <p id="jobFilterEmpty" style="display:none; text-align:center; color:#94a3b8; margin:20px auto;">لا توجد وظائف ضمن هذا التصنيف حالياً.</p>
 
             <div style="text-align:center; margin-top: 35px;">
                 <a href="info.jobs.php" class="btn-view-all-jobs">تصفح جميع الوظائف المتاحة 🚀</a>
@@ -754,6 +747,7 @@ if ($posts_res) {
                 <input type="email" id="newsletterEmail" placeholder="أدخل بريدك الإلكتروني هنا..." required>
                 <button type="submit">اشترك الآن ✨</button>
             </form>
+            <p id="newsletterStatus" role="status" aria-live="polite" style="display:none; margin-top:12px; color:#fbbf24;"></p>
         </div>
     </section>
 
@@ -771,14 +765,18 @@ function filterJobs(category, btnElement) {
     filterBtns.forEach(btn => btn.classList.remove('active'));
     if(btnElement) btnElement.classList.add('active');
 
+    let visibleCount = 0;
     cards.forEach(card => {
         if (category === 'all' || card.getAttribute('data-category') === category) {
             card.style.display = 'flex';
             card.style.animation = 'fadeInDown 0.4s ease';
+            visibleCount++;
         } else {
             card.style.display = 'none';
         }
     });
+    const emptyState = document.getElementById('jobFilterEmpty');
+    if (emptyState) emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
 }
 
 // دالة تفاعل الأسئلة الشائعة Accordion
@@ -793,13 +791,13 @@ function toggleFaq(btnElement) {
     }
 }
 
-// معالجة الاشتراك في النشرة البريدية
+// لا توجد خدمة اشتراك مفعّلة بعد؛ لا نزعم حفظ البريد أو نمسحه محلياً.
 function handleNewsletterSubmit(e) {
     e.preventDefault();
-    const emailInput = document.getElementById('newsletterEmail');
-    if(emailInput && emailInput.value.trim() !== '') {
-        alert('🎉 تم اشتراكك بنجاح في النشرة البريدية! ستصلك أحدث الوظائف فور نشرها.');
-        emailInput.value = '';
+    const status = document.getElementById('newsletterStatus');
+    if (status) {
+        status.textContent = 'خدمة النشرة البريدية غير مفعّلة حالياً؛ لم يتم إرسال أو حفظ بريدك الإلكتروني.';
+        status.style.display = 'block';
     }
 }
 

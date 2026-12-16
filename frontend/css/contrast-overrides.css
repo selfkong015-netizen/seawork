@@ -1,0 +1,137 @@
+/* Local accessibility and light-theme repair overrides. */
+body.light-mode .account-box {
+    background: #ffffff !important;
+    color: #172033 !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, .14) !important;
+}
+body.light-mode .account-title h1 { color: #0759a6 !important; }
+body.light-mode .account-title p,
+body.light-mode .account-info { color: #475569 !important; }
+body.light-mode .account-tabs a:not(.active) {
+    color: #334155 !important;
+    background: #e8eef6 !important;
+}
+body.light-mode .account-form label,
+body.light-mode .form-group label { color: #174a78 !important; }
+body.light-mode .account-form input,
+body.light-mode .gender-box {
+    color: #172033 !important;
+    background: #f8fafc !important;
+    border-color: #94a3b8 !important;
+}
+body.light-mode .gender-box label { color: #172033 !important; }
+body.light-mode .account-error { color: #8b1e2d !important; background: #fff1f2 !important; }
+
+body.light-mode .dev-card {
+    color: #172033 !important;
+    background: #f1f6fc !important;
+    border-right-color: #0759a6 !important;
+}
+body.light-mode .dev-card h3 { color: #172033 !important; }
+body.light-mode .dev-card h4,
+body.light-mode .dev-tags span { color: #174a78 !important; }
+body.light-mode .dev-tags span { background: #dbeafe !important; }
+
+body.light-mode .about-section {
+    color: #172033 !important;
+    background: #ffffff !important;
+    border-top-color: #0759a6 !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .12) !important;
+}
+body.light-mode .about-section h2,
+body.light-mode .about-section .dev-card h2 {
+    color: #0759a6 !important;
+    border-bottom-color: #cbd5e1 !important;
+}
+body.light-mode .about-section p,
+body.light-mode .dev-card p { color: #334155 !important; }
+
+body.light-mode .forum-top-bar,
+body.light-mode .forum-thread-strip,
+body.light-mode .strip-header,
+body.light-mode .post-author-box {
+    color: #172033 !important;
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .08) !important;
+}
+body.light-mode .forum-title-group h1,
+body.light-mode .strip-title,
+body.light-mode .author-name-text { color: #173b62 !important; }
+body.light-mode .forum-title-group p,
+body.light-mode .strip-meta,
+body.light-mode .post-id-tag { color: #475569 !important; }
+body.light-mode .strip-meta-author,
+body.light-mode .author-role-tag { color: #0759a6 !important; }
+body.light-mode .strip-content-body { background: #f1f5f9 !important; border-top-color: #cbd5e1 !important; }
+body.light-mode .post-text-body { color: #26364a !important; }
+body.light-mode .forum-thread-strip { background: #ffffff !important; }
+body.light-mode .forum-thread-strip .strip-header,
+body.light-mode .forum-thread-strip .strip-header:hover { color: #172033 !important; background: #ffffff !important; }
+body.light-mode .forum-thread-strip .strip-expand-pill { color: #173b62 !important; background: #e8eef6 !important; border-color: #94a3b8 !important; }
+body.light-mode .forum-thread-strip .strip-meta span { color: #475569 !important; }
+body.light-mode .forum-thread-strip .strip-meta .strip-meta-author { color: #0759a6 !important; }
+body.light-mode .rules { color: #26364a !important; background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+body.light-mode .rules h3 { color: #173b62 !important; }
+body.light-mode .rules ul { color: #334155 !important; }
+body.light-mode .forum-search-box input { color: #172033 !important; background: #fff !important; border-color: #94a3b8 !important; }
+body.light-mode .btn-forum-secondary { color: #173b62 !important; background: #e8eef6 !important; border-color: #94a3b8 !important; }
+
+body.light-mode .plural-ai-widget .plural-ai-title h3 { color: #ffffff !important; }
+body.light-mode .plural-ai-widget .plural-ai-title p { color: #dbeafe !important; }
+
+/* Header actions meet the 44 CSS-pixel minimum touch target. */
+header.site-header .hamburger-btn,
+header.site-header .search-box button,
+header.site-header .sidebar-header button,
+header.site-header .change-avatar-btn,
+header.site-header .seawork-map-trigger-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+}
+
+/* Safe-area and dynamic-viewport handling for the application dialog. */
+.apply-modal-backdrop { min-height: 100dvh; }
+.apply-modal-box { max-height: min(90vh, 760px); max-height: min(90dvh, 760px); overscroll-behavior: contain; }
+@media (max-width: 600px) {
+    .apply-modal-backdrop {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    }
+    .apply-modal-box { margin: auto 0; padding: 18px 16px; width: 100%; }
+    .apply-modal-footer > button { min-height: 44px; flex: 1 1 130px; }
+    .apply-modal-close { min-width: 44px; min-height: 44px; }
+    body.light-mode .seawork-mob-center-slot .center-label { color: #07507a !important; text-shadow: none !important; }
+}
+
+.application-history { width: 90%; max-width: 900px; margin: 24px auto; }
+.application-history > h2 { color: #173b62; margin: 0 0 12px; }
+.application-history .application-result { width: 100%; text-align: right; margin: 12px 0; }
+.application-history .manager-notes-card { margin-top: 12px; padding: 14px; border-right: 4px solid #16834a; border-radius: 8px; background: rgba(22, 131, 74, .08); }
+.application-history .manager-notes-card p { margin-bottom: 0; }
+body.light-mode .application-history > h2 { color: #173b62; }
+
+@media (prefers-reduced-motion: reduce) {
+    .apply-modal-backdrop, .apply-modal-box { animation-duration: .01ms !important; }
+}
+
+/* Preserve contrast on dark branded surfaces against job.css's high-specificity link rule. */
+body.light-mode footer.site-footer a:not(.btn):not(.nav-link):not(.manager-btn):not(.close-btn) {
+    color: #faf6f0 !important;
+}
+body.light-mode footer.site-footer a:not(.btn):not(.nav-link):not(.manager-btn):not(.close-btn):hover {
+    color: #ffffff !important;
+}
+body.light-mode .hero .hero-popular-searches a:not(.btn):not(.nav-link):not(.manager-btn):not(.close-btn) {
+    color: #f8fafc !important;
+}
+body.light-mode .hero .hero-popular-searches a:not(.btn):not(.nav-link):not(.manager-btn):not(.close-btn):hover {
+    color: #ffffff !important;
+}
+body.light-mode a.job-apply-btn:not(.btn):not(.nav-link):not(.manager-btn):not(.close-btn),
+body.light-mode a.btn-job-apply:not(.btn):not(.nav-link):not(.manager-btn):not(.close-btn),
+body.light-mode a.btn-view-all-jobs:not(.btn):not(.nav-link):not(.manager-btn):not(.close-btn) {
+    color: #000000 !important;
+}

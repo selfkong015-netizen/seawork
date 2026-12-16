@@ -89,10 +89,13 @@ CREATE TABLE `iapplications` (
   `cv` varchar(255) NOT NULL,
   `user_id` int(100) NOT NULL,
   `job_id` int(100) NOT NULL,
+  `owner_admin_id` int DEFAULT NULL,
+  `manager_notes` text DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'pending',
   PRIMARY KEY (`app_id`),
   KEY `user_id` (`user_id`),
   KEY `job_id` (`job_id`),
+  KEY `idx_iapplications_user_job` (`user_id`,`job_id`),
   CONSTRAINT `iapplications_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `iuesrs` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `iapplications_ibfk_2` FOREIGN KEY (`job_id`) REFERENCES `ijobs` (`job_id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -139,6 +142,8 @@ CREATE TABLE `ijobs` (
   `salary` varchar(255) NOT NULL,
   `location` varchar(255) NOT NULL,
   `employer_id` int(100) NOT NULL,
+  `description` text DEFAULT NULL,
+  `owner_admin_id` int DEFAULT NULL,
   PRIMARY KEY (`job_id`),
   KEY `employer_id` (`employer_id`),
   CONSTRAINT `ijobs_ibfk_1` FOREIGN KEY (`employer_id`) REFERENCES `iemployers` (`employer_id`)
@@ -181,11 +186,13 @@ DROP TABLE IF EXISTS `iuesrs`;
 CREATE TABLE `iuesrs` (
   `user_id` int(100) NOT NULL AUTO_INCREMENT,
   `username` varchar(30) NOT NULL,
-  `email` varchar(30) NOT NULL,
+  `email` varchar(254) NOT NULL,
   `password` varchar(255) NOT NULL,
   `gender` varchar(30) NOT NULL,
   `age` varchar(30) NOT NULL,
   `cv` varchar(1000) NOT NULL,
+  `avatar_url` varchar(255) DEFAULT NULL,
+  `test_results` text DEFAULT NULL,
   PRIMARY KEY (`user_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

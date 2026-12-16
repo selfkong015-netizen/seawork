@@ -1,9 +1,21 @@
 <?php
 
 session_start();
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 include 'config/config.php';
 require_once __DIR__ . '/modules/accounting_module.php';
 require_once __DIR__ . '/modules/hr_module.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $expected_csrf = (string)($_SESSION['csrf_token'] ?? '');
+    $submitted_csrf = (string)($_POST['csrf_token'] ?? '');
+    if ($expected_csrf === '' || !hash_equals($expected_csrf, $submitted_csrf)) {
+        http_response_code(403);
+        exit('تعذر التحقق من الطلب. حدّث الصفحة وحاول مجدداً.');
+    }
+}
 
 /* =========================================================
    أدوات عامة
@@ -232,27 +244,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'manag
         $error = 'أدخل بيانات دخول المدير.';
     } else {
 
-        $login_col = $admin_email_col ?? $admin_username_col;
-
-        $admin_stmt = $conn->prepare(
-            "SELECT `$admin_password_col`
-             FROM iadmins
-             WHERE `$login_col` = ?
-             LIMIT 1"
-        );
+        if ($admin_email_col !== null && $admin_username_col !== null) {
+            $admin_stmt = $conn->prepare(
+                "SELECT admin_id, `$admin_password_col` FROM iadmins
+                 WHERE `$admin_username_col` = ? OR `$admin_email_col` = ? LIMIT 1"
+            );
+        } else {
+            $login_col = $admin_email_col ?? $admin_username_col;
+            $admin_stmt = $conn->prepare(
+                "SELECT admin_id, `$admin_password_col` FROM iadmins
+                 WHERE `$login_col` = ? LIMIT 1"
+            );
+        }
 
         if (!$admin_stmt) {
             $error = 'تعذر تجهيز دخول المدير: ' . $conn->error;
         } else {
-            $admin_stmt->bind_param('s', $login_value);
+            if ($admin_email_col !== null && $admin_username_col !== null) {
+                $admin_stmt->bind_param('ss', $login_value, $login_value);
+            } else {
+                $admin_stmt->bind_param('s', $login_value);
+            }
             $admin_stmt->execute();
             $admin_stmt->store_result();
 
             if ($admin_stmt->num_rows !== 1) {
                 $error = 'بيانات المدير غير صحيحة.';
             } else {
+                $authenticated_admin_id = 0;
                 $stored_admin_password = '';
-                $admin_stmt->bind_result($stored_admin_password);
+                $admin_stmt->bind_result($authenticated_admin_id, $stored_admin_password);
                 $admin_stmt->fetch();
 
                 $valid = password_verify($login_password, $stored_admin_password);
@@ -262,10 +283,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'manag
                     $valid = true;
                     $new_admin_hash = password_hash($login_password, PASSWORD_DEFAULT);
                     $upgrade = $conn->prepare(
-                        "UPDATE iadmins SET `$admin_password_col` = ? WHERE `$login_col` = ? LIMIT 1"
+                        "UPDATE iadmins SET `$admin_password_col` = ? WHERE admin_id = ? LIMIT 1"
                     );
                     if ($upgrade) {
-                        $upgrade->bind_param('ss', $new_admin_hash, $login_value);
+                        $upgrade->bind_param('si', $new_admin_hash, $authenticated_admin_id);
                         $upgrade->execute();
                         $upgrade->close();
                     }
@@ -275,6 +296,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'manag
                     session_regenerate_id(true);
                     $_SESSION['manager_logged_in'] = true;
                     $_SESSION['manager_login'] = $login_value;
+                    $_SESSION['admin_id'] = (int)$authenticated_admin_id;
                     header('Location: /manger.php');
                     exit;
                 } else {
@@ -308,15 +330,15 @@ if (!$is_manager) {
 }
 
 $my_permissions = [
-    'perm_applications' => 1,
-    'perm_users' => 1,
-    'perm_companies' => 1,
-    'perm_jobs' => 1,
-    'perm_posts' => 1,
-    'perm_export_backup' => 1,
-    'perm_admins' => 1,
-    'perm_accounting' => 1,
-    'perm_hr' => 1
+    'perm_applications' => 0,
+    'perm_users' => 0,
+    'perm_companies' => 0,
+    'perm_jobs' => 0,
+    'perm_posts' => 0,
+    'perm_export_backup' => 0,
+    'perm_admins' => 0,
+    'perm_accounting' => 0,
+    'perm_hr' => 0
 ];
 $current_admin_id = 0;
 $is_main_admin = false;
@@ -368,8 +390,23 @@ if ($is_manager) {
                     $conn->query("UPDATE iadmins SET is_main=1 WHERE admin_id={$current_admin_id} LIMIT 1");
                 }
             }
+            if ($is_main_admin) {
+                foreach ($my_permissions as $pk => $_) {
+                    $my_permissions[$pk] = 1;
+                }
+            }
+        } else {
+            unset($_SESSION['manager_logged_in'], $_SESSION['manager_login'], $_SESSION['admin_id'], $_SESSION['is_main_admin']);
+            session_regenerate_id(true);
+            header('Location: /login.php?mode=login');
+            exit;
         }
         $p_stmt->close();
+    } else {
+        unset($_SESSION['manager_logged_in'], $_SESSION['manager_login'], $_SESSION['admin_id'], $_SESSION['is_main_admin']);
+        session_regenerate_id(true);
+        header('Location: /login.php?mode=login');
+        exit;
     }
 }
 
@@ -458,9 +495,17 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'بيانات القرار غير صحيحة.';
             } else {
                 $manager_notes = trim($_POST['manager_notes'] ?? '');
-                $update = $conn->prepare("UPDATE iapplications SET status = ?, manager_notes = ? WHERE app_id = ?");
+                if ($is_main_admin) {
+                    $update = $conn->prepare("UPDATE iapplications SET status = ?, manager_notes = ? WHERE app_id = ?");
+                } else {
+                    $update = $conn->prepare("UPDATE iapplications AS a INNER JOIN ijobs AS j ON j.job_id = a.job_id SET a.status = ?, a.manager_notes = ? WHERE a.app_id = ? AND j.owner_admin_id = ?");
+                }
                 if ($update) {
-                    $update->bind_param('ssi', $decision, $manager_notes, $application_id);
+                    if ($is_main_admin) {
+                        $update->bind_param('ssi', $decision, $manager_notes, $application_id);
+                    } else {
+                        $update->bind_param('ssii', $decision, $manager_notes, $application_id, $current_admin_id);
+                    }
                     if ($update->execute()) {
                         $message = $decision === 'accepted' ? 'تم قبول الطلب وإضافة ملاحظات المدير بنجاح.' : 'تم رفض الطلب وتسجيل القرار بنجاح.';
                     } else {
@@ -479,9 +524,17 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $application_id = (int)($_POST['application_id'] ?? 0);
             if ($application_id > 0) {
-                $stmt = $conn->prepare("DELETE FROM iapplications WHERE app_id = ?");
+                if ($is_main_admin) {
+                    $stmt = $conn->prepare("DELETE FROM iapplications WHERE app_id = ?");
+                } else {
+                    $stmt = $conn->prepare("DELETE a FROM iapplications AS a INNER JOIN ijobs AS j ON j.job_id = a.job_id WHERE a.app_id = ? AND j.owner_admin_id = ?");
+                }
                 if ($stmt) {
-                    $stmt->bind_param('i', $application_id);
+                    if ($is_main_admin) {
+                        $stmt->bind_param('i', $application_id);
+                    } else {
+                        $stmt->bind_param('ii', $application_id, $current_admin_id);
+                    }
                     if ($stmt->execute()) {
                         $message = 'تم حذف طلب التقديم / المقابلة بنجاح.';
                     } else {
@@ -506,9 +559,17 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $manager_notes = trim($_POST['manager_notes'] ?? '');
             if ($application_id > 0 && in_array($status, ['pending', 'accepted', 'rejected'], true)) {
-                $stmt = $conn->prepare("UPDATE iapplications SET applicant_name = ?, applicant_email = ?, applicant_experience = ?, status = ?, manager_notes = ? WHERE app_id = ?");
+                if ($is_main_admin) {
+                    $stmt = $conn->prepare("UPDATE iapplications SET applicant_name = ?, applicant_email = ?, applicant_experience = ?, status = ?, manager_notes = ? WHERE app_id = ?");
+                } else {
+                    $stmt = $conn->prepare("UPDATE iapplications AS a INNER JOIN ijobs AS j ON j.job_id = a.job_id SET a.applicant_name = ?, a.applicant_email = ?, a.applicant_experience = ?, a.status = ?, a.manager_notes = ? WHERE a.app_id = ? AND j.owner_admin_id = ?");
+                }
                 if ($stmt) {
-                    $stmt->bind_param('sssssi', $applicant_name, $applicant_email, $applicant_experience, $status, $manager_notes, $application_id);
+                    if ($is_main_admin) {
+                        $stmt->bind_param('sssssi', $applicant_name, $applicant_email, $applicant_experience, $status, $manager_notes, $application_id);
+                    } else {
+                        $stmt->bind_param('sssssii', $applicant_name, $applicant_email, $applicant_experience, $status, $manager_notes, $application_id, $current_admin_id);
+                    }
                     if ($stmt->execute()) {
                         $message = 'تم تحديث البيانات والحفظ بنجاح.';
                     } else {
@@ -883,7 +944,7 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // 11. إضافة مدير جديد مع تحديد الصلاحيات الأولوية
     if ($action === 'add_admin') {
-        if (!$my_permissions['perm_admins']) {
+        if (!$is_main_admin || !$my_permissions['perm_admins']) {
             $error = 'عذراً، ليس لديك صلاحية إضافة مدراء جدد وتعيين الصلاحيات.';
         } else {
             $username = trim($_POST['username'] ?? '');
@@ -920,7 +981,7 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     /* الوسيط الجديد دائماً is_main=0 */
                     $stmt = $conn->prepare("INSERT INTO iadmins (username, email, password, is_main, terms_text, perm_applications, perm_users, perm_companies, perm_jobs, perm_posts, perm_export_backup, perm_admins, perm_accounting, perm_hr) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
                     if ($stmt) {
-                        $stmt->bind_param('ssssiiiiiiiiii', $username, $email, $hashed_password, $new_terms_text, $p_applications, $p_users, $p_companies, $p_jobs, $p_posts, $p_export_backup, $p_admins, $p_accounting, $p_hr);
+                        $stmt->bind_param('ssssiiiiiiiii', $username, $email, $hashed_password, $new_terms_text, $p_applications, $p_users, $p_companies, $p_jobs, $p_posts, $p_export_backup, $p_admins, $p_accounting, $p_hr);
                         if ($stmt->execute()) {
                             $message = 'تم إضافة الوسيط/المدير الجديد وتعيين صلاحياته بنجاح. سيحصل على لوحة مستقلة بمجرد دخوله.';
                         } else {
@@ -1227,7 +1288,7 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // 12. تعديل بيانات مدير
     if ($action === 'edit_admin') {
-        if (!$my_permissions['perm_admins']) {
+        if (!$is_main_admin || !$my_permissions['perm_admins']) {
             $error = 'عذراً، ليس لديك صلاحية تعديل المدراء.';
         } else {
             $admin_id = (int)($_POST['admin_id'] ?? 0);
@@ -1235,7 +1296,7 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $email = trim($_POST['email'] ?? '');
             $new_password = $_POST['new_password'] ?? '';
 
-            if ($admin_id > 0 && $username !== '') {
+            if ($admin_id > 0 && $admin_id !== $current_admin_id && $username !== '') {
                 $check_stmt = $conn->prepare("SELECT admin_id FROM iadmins WHERE (username = ? OR (email = ? AND email != '')) AND admin_id != ? LIMIT 1");
                 if ($check_stmt) {
                     $check_stmt->bind_param('ssi', $username, $email, $admin_id);
@@ -1250,7 +1311,7 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($error === '') {
                     if (!empty($new_password)) {
                         $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
-                        $stmt = $conn->prepare("UPDATE iadmins SET username = ?, email = ?, password = ? WHERE admin_id = ?");
+                        $stmt = $conn->prepare("UPDATE iadmins SET username = ?, email = ?, password = ? WHERE admin_id = ? AND is_main = 0");
                         if ($stmt) {
                             $stmt->bind_param('sssi', $username, $email, $hashed_password, $admin_id);
                             if ($stmt->execute()) {
@@ -1261,7 +1322,7 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
                             $stmt->close();
                         }
                     } else {
-                        $stmt = $conn->prepare("UPDATE iadmins SET username = ?, email = ? WHERE admin_id = ?");
+                        $stmt = $conn->prepare("UPDATE iadmins SET username = ?, email = ? WHERE admin_id = ? AND is_main = 0");
                         if ($stmt) {
                             $stmt->bind_param('ssi', $username, $email, $admin_id);
                             if ($stmt->execute()) {
@@ -1274,14 +1335,14 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
             } else {
-                $error = 'يرجى إدخال اسم المستخدم للمدير.';
+                $error = 'تعذر تعديل الحساب: تحقق من المدير المستهدف، ولا يمكن تعديل الحساب الرئيسي أو الحساب الحالي من هذه الأداة.';
             }
         }
     }
 
     // 13. حذف مدير
     if ($action === 'delete_admin') {
-        if (!$my_permissions['perm_admins']) {
+        if (!$is_main_admin || !$my_permissions['perm_admins']) {
             $error = 'عذراً، ليس لديك صلاحية حذف المدراء.';
         } else {
             $admin_id = (int)($_POST['admin_id'] ?? 0);
@@ -1293,10 +1354,10 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $total_admins = (int)$row['total'];
                 }
 
-                if ($total_admins <= 1) {
+                if ($total_admins <= 1 || $admin_id === $current_admin_id) {
                     $error = 'لا يمكن حذف هذا المدير لأنه لا يوجد سوى مدير واحد في النظام.';
                 } else {
-                    $stmt = $conn->prepare("DELETE FROM iadmins WHERE admin_id = ?");
+                    $stmt = $conn->prepare("DELETE FROM iadmins WHERE admin_id = ? AND is_main = 0");
                     if ($stmt) {
                         $stmt->bind_param('i', $admin_id);
                         if ($stmt->execute()) {
@@ -1345,7 +1406,7 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // 15. منح وسحب تعديل صلاحيات مدير
     if ($action === 'update_admin_permissions') {
-        if (!$my_permissions['perm_admins']) {
+        if (!$is_main_admin || !$my_permissions['perm_admins']) {
             $error = 'عذراً، ليس لديك صلاحية إعطاء وسحب الصلاحيات للمدراء.';
         } else {
             $target_admin_id = (int)($_POST['admin_id'] ?? 0);
@@ -1359,8 +1420,8 @@ if ($is_manager && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $p_accounting = isset($_POST['perm_accounting']) ? 1 : 0;
             $p_hr = isset($_POST['perm_hr']) ? 1 : 0;
 
-            if ($target_admin_id > 0) {
-                $stmt = $conn->prepare("UPDATE iadmins SET perm_applications=?, perm_users=?, perm_companies=?, perm_jobs=?, perm_posts=?, perm_export_backup=?, perm_admins=?, perm_accounting=?, perm_hr=? WHERE admin_id=?");
+            if ($target_admin_id > 0 && $target_admin_id !== $current_admin_id) {
+                $stmt = $conn->prepare("UPDATE iadmins SET perm_applications=?, perm_users=?, perm_companies=?, perm_jobs=?, perm_posts=?, perm_export_backup=?, perm_admins=?, perm_accounting=?, perm_hr=? WHERE admin_id=? AND is_main=0");
                 if ($stmt) {
                     $stmt->bind_param('iiiiiiiiii', $p_applications, $p_users, $p_companies, $p_jobs, $p_posts, $p_export_backup, $p_admins, $p_accounting, $p_hr, $target_admin_id);
                     if ($stmt->execute()) {
@@ -1702,6 +1763,7 @@ if ($is_manager) {
                 </div>
             <?php else: ?>
                 <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="action" value="manager_login">
 
                     <label for="manager_login">اسم المستخدم أو البريد الإلكتروني</label>
@@ -1889,6 +1951,7 @@ if ($is_manager) {
                                     <div class="actions">
                                         <?php if ($a['status'] !== 'accepted'): ?>
                                             <form method="POST" onsubmit="var note = prompt('أدخل ملاحظات وتعليمات القبول للمتقدم (اختياري):', ''); if(note !== null){ this.querySelector('.mgr-note-input').value = note; return true; } return false;" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                                 <input type="hidden" name="action" value="decision">
                                                 <input type="hidden" name="application_id" value="<?= (int)$a['app_id'] ?>">
                                                 <input type="hidden" name="decision" value="accepted">
@@ -1899,6 +1962,7 @@ if ($is_manager) {
 
                                         <?php if ($a['status'] !== 'rejected'): ?>
                                             <form method="POST" onsubmit="return confirm('هل تريد رفض هذا الطلب؟');" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                                 <input type="hidden" name="action" value="decision">
                                                 <input type="hidden" name="application_id" value="<?= (int)$a['app_id'] ?>">
                                                 <input type="hidden" name="decision" value="rejected">
@@ -1909,6 +1973,7 @@ if ($is_manager) {
                                         <button type="button" class="manager-btn" style="background:#2b6cb0; color:#fff;" onclick="openEditAppModal(<?= (int)$a['app_id'] ?>, '<?= manager_h(addslashes($a['real_username'] !== '' ? $a['real_username'] : $a['applicant_name'])) ?>', '<?= manager_h(addslashes($a['real_email'] !== '' ? $a['real_email'] : $a['applicant_email'])) ?>', '<?= manager_h(addslashes($a['applicant_experience'])) ?>', '<?= manager_h($a['status']) ?>', '<?= manager_h(addslashes($a['manager_notes'] ?? '')) ?>')">✏️ تعديل</button>
 
                                         <form method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا الطلب/المقابلة نهائيًا؟');" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="delete_application">
                                             <input type="hidden" name="application_id" value="<?= (int)$a['app_id'] ?>">
                                             <button class="manager-btn manager-danger" type="submit">🗑️ حذف</button>
@@ -1974,6 +2039,7 @@ if ($is_manager) {
                                     <div class="actions">
                                         <button type="button" class="manager-btn" style="background:#2b6cb0; color:#fff;" onclick="openEditUserModal(<?= (int)$u['user_id'] ?>, '<?= manager_h(addslashes($u['username'])) ?>', '<?= manager_h(addslashes($u['email'])) ?>', '<?= manager_h(addslashes($u['gender'])) ?>', <?= (int)$u['age'] ?>)">✏️ تعديل</button>
                                         <form method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستخدم نهائيًا؟');" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="delete_user">
                                             <input type="hidden" name="user_id" value="<?= (int)$u['user_id'] ?>">
                                             <button class="manager-btn manager-danger" type="submit">🗑️ حذف</button>
@@ -2021,6 +2087,7 @@ if ($is_manager) {
                                     <div class="actions">
                                         <button type="button" class="manager-btn" style="background:#2b6cb0; color:#fff;" onclick="openEditCompanyModal(<?= (int)$c['employer_id'] ?>, '<?= manager_h(addslashes($c['company_name'])) ?>', '<?= manager_h(addslashes($c['industry'])) ?>', '<?= manager_h(addslashes($c['company_email'])) ?>', '<?= manager_h(addslashes($c['company_phone'])) ?>', '<?= manager_h(addslashes($c['job_title'])) ?>', '<?= manager_h(addslashes($c['salary_range'])) ?>')">✏️ تعديل</button>
                                         <form method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذه الشركة نهائيًا؟');" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="delete_company">
                                             <input type="hidden" name="employer_id" value="<?= (int)$c['employer_id'] ?>">
                                             <button class="manager-btn manager-danger" type="submit">🗑️ حذف</button>
@@ -2077,6 +2144,7 @@ if ($is_manager) {
                                     <div class="actions">
                                         <button type="button" class="manager-btn" style="background:#2b6cb0; color:#fff;" onclick="openEditJobModal(<?= (int)$j['job_id'] ?>, '<?= manager_h(addslashes($j['job_title'])) ?>', '<?= manager_h(addslashes($j['company_name'])) ?>', '<?= manager_h(addslashes($j['salary'])) ?>', '<?= manager_h(addslashes($j['location'])) ?>')">✏️ تعديل</button>
                                         <form method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذه الوظيفة والشركة المرتبطة بها نهائياً؟');" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="delete_job">
                                             <input type="hidden" name="job_id" value="<?= (int)$j['job_id'] ?>">
                                             <button class="manager-btn manager-danger" type="submit">🗑️ حذف</button>
@@ -2101,6 +2169,7 @@ if ($is_manager) {
                     يمكنك من هنا إدخال نص التنبيه أو الإعلان ونشر لافتة بيضاء أنيقة بالصفحة الرئيسية دون كتابة عبارة "مساحة إعلانية" للظهور كموقع احترافي حقيقي.
                 </p>
                 <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="action" value="save_announcement">
 
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
@@ -2176,6 +2245,7 @@ if ($is_manager) {
             <div style="background:#182641; padding:22px; border-radius:12px; margin-bottom:25px; border:1px solid rgba(77,184,255,.3);">
                 <h3 style="color:#00c6ff; margin-top:0;">إدراج مقال / صورة / فيديو يوتيوب جديد</h3>
                 <form method="POST" enctype="multipart/form-data" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="action" value="add_post">
 
                     <label for="post_title">عنوان المقال / المنشور *</label>
@@ -2262,6 +2332,7 @@ if ($is_manager) {
                                     <div class="actions">
                                         <!-- زر التبديل السريع بين الإظهار والإخفاء بالصفحة الرئيسية -->
                                         <form method="POST" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="toggle_post_visibility">
                                             <input type="hidden" name="post_id" value="<?= (int)$p['post_id'] ?>">
                                             <input type="hidden" name="current_visible" value="<?= $p_visible ?>">
@@ -2273,6 +2344,7 @@ if ($is_manager) {
                                         <button type="button" class="manager-btn" style="background:#2b6cb0; color:#fff;" onclick="openEditPostModal(<?= (int)$p['post_id'] ?>, '<?= manager_h(addslashes($p['title'])) ?>', '<?= manager_h(addslashes($p['content'])) ?>', '<?= manager_h(addslashes($p['youtube_url'] ?? '')) ?>', <?= $p_visible ?>)">✏️ تعديل</button>
 
                                         <form method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المقال نهائياً؟');" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="delete_post">
                                             <input type="hidden" name="post_id" value="<?= (int)$p['post_id'] ?>">
                                             <button class="manager-btn manager-danger" type="submit">🗑️ حذف</button>
@@ -2380,6 +2452,7 @@ if ($is_manager) {
 
                         <form action="/export.php" method="POST" enctype="multipart/form-data" onsubmit="return confirm('⚠️ تحذير: استعادة قاعدة البيانات ستؤدي لاستبدال وتحديث البيانات الحالية بالملف المرفوع. هل تريد الاستمرار؟');">
                             <input type="hidden" name="action" value="db_restore">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                             <input type="file" name="sql_file" accept=".sql" required style="width:100%; padding:8px; background:#182641; color:#fff; border-radius:6px; margin-bottom:10px;">
                             <button class="manager-btn manager-danger" type="submit" style="width:100%; font-size:15px;">♻️ تنفيذ استعادة قاعدة البيانات الآن</button>
                         </form>
@@ -2400,6 +2473,7 @@ if ($is_manager) {
             <div style="background:#182641; padding:22px; border-radius:12px; margin-bottom:25px; border:2px solid #4db8ff;">
                 <h3 style="color:#00c6ff; margin-top:0;">➕ إضافة وظيفة وشروط جديدة</h3>
                 <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="action" value="add_broker_job">
                     <input type="hidden" name="active_section" value="broker_jobs">
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
@@ -2451,6 +2525,7 @@ if ($is_manager) {
                                         <?php if ($my_permissions['perm_jobs']): ?>
                                         <button type="button" class="manager-btn" style="background:#2b6cb0; color:#fff;" onclick="openEditBrokerJobModal(<?= (int)$bj['job_id'] ?>, '<?= manager_h(addslashes($bj['job_title'])) ?>', '<?= manager_h(addslashes($bj['company_name'])) ?>', '<?= manager_h(addslashes($bj['salary'])) ?>', '<?= manager_h(addslashes($bj['location'])) ?>', '<?= manager_h(addslashes($bj['description'] ?? '')) ?>')">✏️ تعديل</button>
                                         <form method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذه الوظيفة؟');" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="delete_broker_job">
                                             <input type="hidden" name="active_section" value="broker_jobs">
                                             <input type="hidden" name="job_id" value="<?= (int)$bj['job_id'] ?>">
@@ -2477,6 +2552,7 @@ if ($is_manager) {
             <div style="background:#182641; padding:22px; border-radius:12px; margin-bottom:25px; border:2px solid #f59e0b;">
                 <h3 style="color:#f59e0b; margin-top:0;">➕ إضافة استحقاق عمولة جديد</h3>
                 <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="action" value="add_commission">
                     <input type="hidden" name="active_section" value="commissions">
                     <?php if ($is_main_admin): ?>
@@ -2571,6 +2647,7 @@ if ($is_manager) {
                                     <div class="actions">
                                         <?php if (!$cm_paid): ?>
                                             <form method="POST" style="display:inline;" onsubmit="return confirm('تأكيد: هل تم سداد هذا الاستحقاق؟');">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                                 <input type="hidden" name="action" value="mark_commission_paid">
                                                 <input type="hidden" name="active_section" value="commissions">
                                                 <input type="hidden" name="commission_id" value="<?= (int)$cm['commission_id'] ?>">
@@ -2580,6 +2657,7 @@ if ($is_manager) {
                                         <button type="button" class="manager-btn" style="background:#2b6cb0; color:#fff;"
                                             onclick="openEditCommissionModal(<?= (int)$cm['commission_id'] ?>, '<?= manager_h(addslashes($cm['title'])) ?>', <?= (float)$cm['amount'] ?>, '<?= manager_h($cm['due_date']) ?>', '<?= manager_h(addslashes($cm['notes'] ?? '')) ?>', '<?= manager_h($cm['status']) ?>')">✏️ تعديل</button>
                                         <form method="POST" style="display:inline;" onsubmit="return confirm('هل أنت متأكد من حذف هذا الاستحقاق؟');">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="delete_commission">
                                             <input type="hidden" name="active_section" value="commissions">
                                             <input type="hidden" name="commission_id" value="<?= (int)$cm['commission_id'] ?>">
@@ -2602,6 +2680,7 @@ if ($is_manager) {
             <div style="background:#182641; padding:22px; border-radius:12px; border:2px solid #00c6ff; margin-bottom:20px;">
                 <p style="color:#b0c4de; margin-bottom:15px;">هذه الوثيقة ستظهر للمتقدمين على وظائفك ويجب عليهم الموافقة عليها قبل إرسال طلبهم.</p>
                 <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="action" value="update_terms">
                     <input type="hidden" name="active_section" value="my_terms">
                     <input type="hidden" name="admin_id" value="<?= $current_admin_id ?>">
@@ -2681,6 +2760,7 @@ if ($is_manager) {
                 <h3 style="color:#00c6ff; margin-top:0;">➕ إضافة وسيط توظيف / مدير مستقل جديد</h3>
                 <p style="color:#b0c4de; font-size:14px; margin-bottom:15px;">سيحصل الوسيط على لوحة تحكم مستقلة فارغة تماماً وبياناته منفصلة عن باقي المدراء.</p>
                 <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="action" value="add_admin">
 
                     <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:15px;">
@@ -2782,6 +2862,7 @@ if ($is_manager) {
                                             <button type="button" class="manager-btn" style="background:#8b5cf6; color:#fff;" onclick="openPermissionsModal(<?= (int)$adm['admin_id'] ?>, '<?= manager_h(addslashes($adm['username'])) ?>', <?= $p_app ?>, <?= $p_usr ?>, <?= $p_cmp ?>, <?= $p_job ?>, <?= $p_pst ?>, <?= $p_exp ?>, <?= $p_adm ?>, <?= $p_acc ?>, <?= $p_hr ?>)">🔐 الصلاحيات</button>
                                         <?php endif; ?>
                                         <form method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المدير/الوسيط نهائيًا؟');" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="action" value="delete_admin">
                                             <input type="hidden" name="admin_id" value="<?= (int)$adm['admin_id'] ?>">
                                             <button class="manager-btn manager-danger" type="submit">🗑️ حذف</button>
@@ -2818,6 +2899,7 @@ if ($is_manager) {
             <button type="button" class="close-modal" onclick="closeEditModal('editUserModal')">إغلاق</button>
             <h3 style="margin-top:0;">✏️ تعديل بيانات المستخدم</h3>
             <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="edit_user">
                 <input type="hidden" name="user_id" id="edit_user_id">
 
@@ -2844,6 +2926,7 @@ if ($is_manager) {
             <button type="button" class="close-modal" onclick="closeEditModal('editCompanyModal')">إغلاق</button>
             <h3 style="margin-top:0;">✏️ تعديل بيانات الشركة</h3>
             <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="edit_company">
                 <input type="hidden" name="employer_id" id="edit_employer_id">
 
@@ -2876,6 +2959,7 @@ if ($is_manager) {
             <button type="button" class="close-modal" onclick="closeEditModal('editJobModal')">إغلاق</button>
             <h3 style="margin-top:0;">✏️ تعديل بيانات الوظيفة</h3>
             <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="edit_job">
                 <input type="hidden" name="job_id" id="edit_job_id">
 
@@ -2902,6 +2986,7 @@ if ($is_manager) {
             <button type="button" class="close-modal" onclick="closeEditModal('editAppModal')">إغلاق</button>
             <h3 style="margin-top:0;">✏️ تعديل طلب التقديم / المقابلة</h3>
             <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="edit_application">
                 <input type="hidden" name="application_id" id="edit_app_id">
 
@@ -2935,6 +3020,7 @@ if ($is_manager) {
             <button type="button" class="close-modal" onclick="closeEditModal('editPostModal')">إغلاق</button>
             <h3 style="margin-top:0;">✏️ تعديل المقال / الفيديو</h3>
             <form method="POST" enctype="multipart/form-data" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="edit_post">
                 <input type="hidden" name="post_id" id="edit_post_id">
 
@@ -2966,6 +3052,7 @@ if ($is_manager) {
             <button type="button" class="close-modal" onclick="closeEditModal('editAdminModal')">إغلاق</button>
             <h3 style="margin-top:0;">✏️ تعديل بيانات المدير</h3>
             <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="edit_admin">
                 <input type="hidden" name="admin_id" id="edit_admin_id">
 
@@ -2991,6 +3078,7 @@ if ($is_manager) {
             <p style="color:#cbd5e1; font-size:14px; margin-bottom:15px;">حدد الصلاحيات والتراخيص المتاحة لهذا المدير (متاح نعم/لا):</p>
             
             <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="update_admin_permissions">
                 <input type="hidden" name="admin_id" id="perm_admin_id">
 
@@ -3035,6 +3123,7 @@ if ($is_manager) {
             <button type="button" class="close-modal" onclick="closeEditModal('editBrokerJobModal')">إغلاق</button>
             <h3 style="margin-top:0;">✏️ تعديل بيانات وشروط الوظيفة</h3>
             <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="edit_broker_job">
                 <input type="hidden" name="active_section" value="broker_jobs">
                 <input type="hidden" name="job_id" id="edit_bj_id">
@@ -3059,6 +3148,7 @@ if ($is_manager) {
             <button type="button" class="close-modal" onclick="closeEditModal('editCommissionModal')">إغلاق</button>
             <h3 style="margin-top:0; color:#f59e0b;">✏️ تعديل استحقاق العمولة</h3>
             <form method="POST" class="manager-form">
+                            <input type="hidden" name="csrf_token" value="<?= manager_h($_SESSION['csrf_token']) ?>">
                 <input type="hidden" name="action" value="edit_commission">
                 <input type="hidden" name="commission_id" id="edit_cm_id">
                 <label>عنوان الاستحقاق *</label>

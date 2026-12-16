@@ -243,6 +243,7 @@ function selectPresetAvatar(url) {
     const formData = new FormData();
     formData.append('action', 'update_avatar');
     formData.append('preset_avatar', url);
+    formData.append('csrf_token', window.SEAWORK_CSRF_TOKEN || '');
 
     fetch('/update_profile.php', {
         method: 'POST',
@@ -270,6 +271,7 @@ function submitAvatarFile(input) {
     const formData = new FormData();
     formData.append('action', 'update_avatar');
     formData.append('avatar_file', input.files[0]);
+    formData.append('csrf_token', window.SEAWORK_CSRF_TOKEN || '');
 
     fetch('/update_profile.php', {
         method: 'POST',
@@ -390,23 +392,19 @@ const PRACTICAL_TESTS = {
         questions: [
             {
                 q: "في معمارية REST API، أي من أفعال HTTP يُستخدم لتحديث عنصر قائم بالكامل؟",
-                options: ["GET", "POST", "PUT", "DELETE"],
-                ans: 2
+                options: ["GET", "POST", "PUT", "DELETE"]
             },
             {
                 q: "ما هي الوظيفة الرئيسية لـ CSS Flexbox و Grid؟",
-                options: ["إدارة قواعد البيانات", "تنسيق وبناء التخطيطات التفاعلية الاستجابية", "معالجة الطلبات في السيرفر", "تشفير كلمات المرور"],
-                ans: 1
+                options: ["إدارة قواعد البيانات", "تنسيق وبناء التخطيطات التفاعلية الاستجابية", "معالجة الطلبات في السيرفر", "تشفير كلمات المرور"]
             },
             {
                 q: "في PHP، ما هي الدالة المستخدمة للحماية من هجمات XSS عند طباعة مدخلات المستخدم؟",
-                options: ["md5()", "htmlspecialchars()", "strip_tags()", "json_encode()"],
-                ans: 1
+                options: ["md5()", "htmlspecialchars()", "strip_tags()", "json_encode()"]
             },
             {
                 q: "أي مما يلي يُستخدم للحفاظ على جلسة المستخدم والتأكد من هويته عبر الصفحات؟",
-                options: ["Cookies & Sessions", "CSS Selectors", "HTML Tags", "SQL Queries"],
-                ans: 0
+                options: ["Cookies & Sessions", "CSS Selectors", "HTML Tags", "SQL Queries"]
             }
         ]
     },
@@ -416,18 +414,15 @@ const PRACTICAL_TESTS = {
         questions: [
             {
                 q: "ما هو الهجوم الذي يتم فيه استغلال مدخلات الاستعلام في قاعدة البيانات لسرقة البيانات؟",
-                options: ["Cross-Site Scripting (XSS)", "SQL Injection (SQLi)", "DDoS Attack", "Man-in-the-Middle"],
-                ans: 1
+                options: ["Cross-Site Scripting (XSS)", "SQL Injection (SQLi)", "DDoS Attack", "Man-in-the-Middle"]
             },
             {
                 q: "ما الغرض الرئيسي من استخدام بروتوكول HTTPS بدلاً من HTTP؟",
-                options: ["تسريع التحميل", "تشفير البيانات المنقولة بين العميل والسيرفر عبر SSL/TLS", "زيادة حجم الملفات", "عرض الصور بدقة أعلى"],
-                ans: 1
+                options: ["تسريع التحميل", "تشفير البيانات المنقولة بين العميل والسيرفر عبر SSL/TLS", "زيادة حجم الملفات", "عرض الصور بدقة أعلى"]
             },
             {
                 q: "ماذا تعني المصادقة الثنائية (2FA)؟",
-                options: ["استخدام كلمتي مرور", "التحقق بطلب عنصرين مثل كلمة المرور ورمز هاتف", "تأكيد الحساب مرتين بالبريد", "إنشاء حسابين"],
-                ans: 1
+                options: ["استخدام كلمتي مرور", "التحقق بطلب عنصرين مثل كلمة المرور ورمز هاتف", "تأكيد الحساب مرتين بالبريد", "إنشاء حسابين"]
             }
         ]
     },
@@ -437,13 +432,11 @@ const PRACTICAL_TESTS = {
         questions: [
             {
                 q: "ما هي المكتبة الأشهر في بايثون لمعالجة وتحليل مصفوفات البيانات الضخمة؟",
-                options: ["Pandas & NumPy", "Django", "Flask", "Tkinter"],
-                ans: 0
+                options: ["Pandas & NumPy", "Django", "Flask", "Tkinter"]
             },
             {
                 q: "في تعلم الآلة (Machine Learning)، ما المقصود بالـ Supervised Learning؟",
-                options: ["التعلم بدون بيانات مدربة", "التعلم باستخدام بيانات مسبقة التبويب (Labeled Data)", "التعلم القائم على العشوائية", "لا شيء مما سبق"],
-                ans: 1
+                options: ["التعلم بدون بيانات مدربة", "التعلم باستخدام بيانات مسبقة التبويب (Labeled Data)", "التعلم القائم على العشوائية", "لا شيء مما سبق"]
             }
         ]
     },
@@ -453,13 +446,11 @@ const PRACTICAL_TESTS = {
         questions: [
             {
                 q: "ما هو البرتوكول المسؤول عن تحويل أسماء النطاقات (مثل google.com) إلى عناوين IP؟",
-                options: ["DHCP", "DNS", "FTP", "SMTP"],
-                ans: 1
+                options: ["DHCP", "DNS", "FTP", "SMTP"]
             },
             {
                 q: "ما المقصود بـ CIDR /24 في عنوان IPv4؟",
-                options: ["قناع الشبكة 255.255.255.0", "قناع الشبكة 255.255.0.0", "عدد الأجهزة 24", "سرعة التوصيل"],
-                ans: 0
+                options: ["قناع الشبكة 255.255.255.0", "قناع الشبكة 255.255.0.0", "عدد الأجهزة 24", "سرعة التوصيل"]
             }
         ]
     },
@@ -469,13 +460,11 @@ const PRACTICAL_TESTS = {
         questions: [
             {
                 q: "ما هي الخاصية التي تضمن أن جميع العمليات تكتمل بنجاح أو تُلغى بالكامل (ACID Properties)؟",
-                options: ["Atomicity (الذرية)", "Consistency", "Isolation", "Durability"],
-                ans: 0
+                options: ["Atomicity (الذرية)", "Consistency", "Isolation", "Durability"]
             },
             {
                 q: "ما فائدة إنشاء الفهارس (Indexes) على أعمدة البحث في الجدول؟",
-                options: ["تسريع استعلامات البحث بشكل كبير", "زيادة المساحة", "تشفير الأعمدة", "حذف البيانات التلقائي"],
-                ans: 0
+                options: ["تسريع استعلامات البحث بشكل كبير", "زيادة المساحة", "تشفير الأعمدة", "حذف البيانات التلقائي"]
             }
         ]
     },
@@ -485,13 +474,11 @@ const PRACTICAL_TESTS = {
         questions: [
             {
                 q: "ما هو مفهوم المسار الحرِج (Critical Path) في مشروع؟",
-                options: ["أقصر مسار للمشروع", "أطول مسار للمهام يحدد الحد الأدنى لإنجاز المشروع ككل", "المسار الأقل تكلفة", "قائمة المخاطر"],
-                ans: 1
+                options: ["أقصر مسار للمشروع", "أطول مسار للمهام يحدد الحد الأدنى لإنجاز المشروع ككل", "المسار الأقل تكلفة", "قائمة المخاطر"]
             },
             {
                 q: "في منهجية Scrum، كم تبلغ المدة الموصى بها للدورة التكرارية (Sprint) عادةً؟",
-                options: ["يوم واحد", "من أسبوع إلى 4 أسابيع", "6 أشهر", "سنة كاملة"],
-                ans: 1
+                options: ["يوم واحد", "من أسبوع إلى 4 أسابيع", "6 أشهر", "سنة كاملة"]
             }
         ]
     },
@@ -501,13 +488,11 @@ const PRACTICAL_TESTS = {
         questions: [
             {
                 q: "ما هي الخطوة الأولى الرئيسية في عملية التوظيف واستقطاب المواهب؟",
-                options: ["إجراء المقابلة النهائية", "تحليل الوظيفة وتحديد الوصف الوظيفي (Job Description)", "توقيع العقد", "تدريب الموظف"],
-                ans: 1
+                options: ["إجراء المقابلة النهائية", "تحليل الوظيفة وتحديد الوصف الوظيفي (Job Description)", "توقيع العقد", "تدريب الموظف"]
             },
             {
                 q: "ما الهدف الأساسي من تقييم الأداء الدوري (KPIs) للموظفين؟",
-                options: ["إنهاء الخدمة", "قياس وتطوير الكفاءات وتحديد الاحتياجات التدريبية والمكافآت", "تقليل الرواتب", "زيادة ساعات العمل"],
-                ans: 1
+                options: ["إنهاء الخدمة", "قياس وتطوير الكفاءات وتحديد الاحتياجات التدريبية والمكافآت", "تقليل الرواتب", "زيادة ساعات العمل"]
             }
         ]
     },
@@ -517,13 +502,11 @@ const PRACTICAL_TESTS = {
         questions: [
             {
                 q: "ماذا يرمز اختصار ROI في الحملات التسويقية؟",
-                options: ["Return on Investment (العائد على الاستثمار)", "Rate of Interest", "Risk of Inflation", "Range of Input"],
-                ans: 0
+                options: ["Return on Investment (العائد على الاستثمار)", "Rate of Interest", "Risk of Inflation", "Range of Input"]
             },
             {
                 q: "ما المقصود بـ CTR في تحليلات الإعلانات؟",
-                options: ["نسبة النقر إلى الظهور (Click-Through Rate)", "معدل الإلغاء", "تكلفة النقرة", "عدد المشاركات"],
-                ans: 0
+                options: ["نسبة النقر إلى الظهور (Click-Through Rate)", "معدل الإلغاء", "تكلفة النقرة", "عدد المشاركات"]
             }
         ]
     }
@@ -635,86 +618,56 @@ function submitCurrentAnswer() {
 }
 
 function evaluateAndShowResults() {
-    let score = 0;
-    const total = currentTestState.questions.length;
-
-    currentTestState.questions.forEach((q, idx) => {
-        if (currentTestState.answers[idx] === q.ans) {
-            score++;
-        }
-    });
-
-    const percentage = Math.round((score / total) * 100);
-
-    let level = "متقدم";
-    let badge = "وسام المهارة";
-
-    if (percentage >= 90) {
-        level = "مستوى خبير ممتاز (Expert)";
-        badge = "🥇 وسام التميز الفائق";
-    } else if (percentage >= 70) {
-        level = "مستوى محترف (Professional)";
-        badge = "⭐ وسام المطور المحترف";
-    } else if (percentage >= 50) {
-        level = "مستوى متوسط (Intermediate)";
-        badge = "🎓 وسام الاستحقاق المهني";
-    } else {
-        level = "مستوى مبتدئ (Beginner)";
-        badge = "🌱 وسام المشاركة والمحاولة";
-    }
-
-    // تعبئة بيانات النتيجة المبهرجة
-    document.getElementById('resultTestTitleName').innerText = currentTestState.title;
-    document.getElementById('masteryPercentVal').innerText = `${percentage}%`;
-    document.getElementById('masteryLevelText').innerText = level;
-    document.getElementById('masteryBadgeText').innerText = badge;
-    document.getElementById('masteryScoreText').innerText = `${score} من ${total} أسئلة صحيحة`;
-
-    // تحريك الدائرة SVG
-    const circle = document.getElementById('masteryProgressCircle');
-    if (circle) {
-        const radius = circle.r.baseVal.value;
-        const circumference = 2 * Math.PI * radius;
-        const offset = circumference - (percentage / 100) * circumference;
-        circle.style.strokeDasharray = `${circumference} ${circumference}`;
-        circle.style.strokeDashoffset = offset;
-    }
-
-    // إرسال AJAX لحفظ النتيجة في الملف الشخصي
     const formData = new FormData();
     formData.append('action', 'save_test');
-    formData.append('test_title', currentTestState.title);
-    formData.append('category', currentTestState.category);
-    formData.append('score', score);
-    formData.append('total', total);
-    formData.append('percentage', percentage);
-    formData.append('level', level);
-    formData.append('badge', badge);
+    formData.append('test_key', currentTestState.key);
+    formData.append('answers', JSON.stringify(currentTestState.answers));
+    formData.append('csrf_token', window.SEAWORK_CSRF_TOKEN || '');
 
     fetch('/update_profile.php', {
         method: 'POST',
         body: formData
     })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            appendTestToInteractiveMap(data.new_test);
+    .then(async response => {
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'تعذر التحقق من نتيجة الاختبار.');
         }
+        return data;
     })
-    .catch(() => {
-        // fallback محلي
-        appendTestToInteractiveMap({
-            title: currentTestState.title,
-            category: currentTestState.category,
-            percentage: percentage,
-            level: level,
-            badge: badge,
-            date: 'الآن'
-        });
-    });
+    .then(data => {
+        const result = data.new_test;
+        document.getElementById('resultTestTitleName').innerText = result.title;
+        document.getElementById('masteryPercentVal').innerText = `${result.percentage}%`;
+        document.getElementById('masteryLevelText').innerText = result.level;
+        document.getElementById('masteryBadgeText').innerText = result.badge;
+        document.getElementById('masteryScoreText').innerText = `${result.score} من ${result.total} أسئلة صحيحة`;
 
-    const resultModal = document.getElementById('testResultModal');
-    if (resultModal) resultModal.style.display = 'flex';
+        const circle = document.getElementById('masteryProgressCircle');
+        if (circle) {
+            const radius = circle.r.baseVal.value;
+            const circumference = 2 * Math.PI * radius;
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            circle.style.strokeDashoffset = circumference - (result.percentage / 100) * circumference;
+        }
+
+        const syncStatus = document.querySelector('#resultSyncStatusBox span');
+        if (syncStatus) syncStatus.textContent = data.message || 'تم حفظ النتيجة في ملفك الشخصي.';
+        appendTestToInteractiveMap(result);
+        const resultModal = document.getElementById('testResultModal');
+        if (resultModal) resultModal.style.display = 'flex';
+    })
+    .catch(error => {
+        document.getElementById('resultTestTitleName').innerText = currentTestState.title;
+        document.getElementById('masteryPercentVal').innerText = '—';
+        document.getElementById('masteryLevelText').innerText = 'لم يتم التحقق';
+        document.getElementById('masteryBadgeText').innerText = 'لا يوجد وسام محفوظ';
+        document.getElementById('masteryScoreText').innerText = 'النتيجة غير متاحة';
+        const syncStatus = document.querySelector('#resultSyncStatusBox span');
+        if (syncStatus) syncStatus.textContent = error.message || 'تعذر الاتصال بالخادم؛ لم تُحفظ النتيجة.';
+        const resultModal = document.getElementById('testResultModal');
+        if (resultModal) resultModal.style.display = 'flex';
+    });
 }
 
 function closeTestResultModal() {

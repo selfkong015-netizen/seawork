@@ -35,33 +35,33 @@ if (!empty($_SESSION['manager_logged_in']) || !empty($_SESSION['admin_id'])) {
 <nav class="seawork-mobile-bottom-nav" aria-label="شريط التنقل السريع للهاتف">
     
     <!-- 1. المعرض والوظائف -->
-    <a href="/info.jobs.php" class="seawork-mob-nav-item <?= ($current_page === 'info.jobs.php') ? 'active' : '' ?>" title="المعرض والوظائف">
+    <a href="/info.jobs.php" class="seawork-mob-nav-item <?= ($current_page === 'info.jobs.php') ? 'active' : '' ?>" <?= ($current_page === 'info.jobs.php') ? 'aria-current="page"' : '' ?> title="المعرض والوظائف">
         <span class="nav-icon">📋</span>
         <span class="nav-label">الوظائف</span>
     </a>
 
     <!-- 2. الاختبارات العملية -->
-    <a href="/tests.php" class="seawork-mob-nav-item <?= ($current_page === 'tests.php') ? 'active' : '' ?>" title="الاختبارات العملية">
+    <a href="/tests.php" class="seawork-mob-nav-item <?= ($current_page === 'tests.php') ? 'active' : '' ?>" <?= ($current_page === 'tests.php') ? 'aria-current="page"' : '' ?> title="الاختبارات العملية">
         <span class="nav-icon">🧪</span>
         <span class="nav-label">الاختبارات</span>
     </a>
 
-    <!-- 3. زر الإضافة الأوسط البارز (+ نمط السوق المفتوح) -->
-    <a href="/show.php#newPostBox" class="seawork-mob-center-slot" title="إضافة منشور أو وظيفة">
+    <!-- 3. زر الإضافة الأوسط البارز -->
+    <a href="/show.php#newPostBox" class="seawork-mob-center-slot" aria-label="أضف إعلانًا أو منشورًا" title="إضافة منشور أو وظيفة" <?= ($current_page === 'show.php') ? 'aria-current="location"' : '' ?>>
         <div class="seawork-mob-center-btn">
             <span>+</span>
         </div>
         <span class="center-label">أضف إعلان</span>
     </a>
 
-    <!-- 4. الملف الشخصي والخريطة التفاعلية -->
-    <button type="button" class="seawork-mob-nav-item" onclick="if(typeof openProfileMapModal === 'function'){ openProfileMapModal(); } else { window.location.href='/update_profile.php'; }" title="الملف الشخصي">
-        <span class="nav-icon">👤</span>
-        <span class="nav-label">الملف</span>
-    </button>
+    <!-- 4. المنتدى: يزيل التكرار مع رابط الحساب في العنصر الخامس -->
+    <a href="/show.php" class="seawork-mob-nav-item <?= ($current_page === 'show.php') ? 'active' : '' ?>" <?= ($current_page === 'show.php') ? 'aria-current="page"' : '' ?> title="المنتدى">
+        <span class="nav-icon" aria-hidden="true">💬</span>
+        <span class="nav-label">المنتدى</span>
+    </a>
 
     <!-- 5. الحساب / تسجيل الدخول الديناميكي -->
-    <a href="<?= htmlspecialchars($account_url, ENT_QUOTES, 'UTF-8') ?>" class="seawork-mob-nav-item <?= $account_active ? 'active' : '' ?>" title="<?= htmlspecialchars($account_label, ENT_QUOTES, 'UTF-8') ?>">
+    <a href="<?= htmlspecialchars($account_url, ENT_QUOTES, 'UTF-8') ?>" class="seawork-mob-nav-item <?= $account_active ? 'active' : '' ?>" <?= $account_active ? 'aria-current="page"' : '' ?> title="<?= htmlspecialchars($account_label, ENT_QUOTES, 'UTF-8') ?>">
         <span class="nav-icon"><?= $account_icon ?></span>
         <span class="nav-label"><?= htmlspecialchars($account_label, ENT_QUOTES, 'UTF-8') ?></span>
     </a>

@@ -83,22 +83,46 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     else {
 
-        // رفع الصورة إذا تم إرفاقها
-        if (isset($_FILES['post_image']) && $_FILES['post_image']['error'] === UPLOAD_ERR_OK) {
-            $ext = strtolower(pathinfo($_FILES['post_image']['name'], PATHINFO_EXTENSION));
-            $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-            if (in_array($ext, $allowed, true)) {
-                if (!is_dir('uploads')) {
-                    mkdir('uploads', 0777, true);
-                }
-                $new_name = time() . '_' . substr(md5(uniqid()), 0, 10) . '.' . $ext;
-                $target = 'uploads/' . $new_name;
-                if (move_uploaded_file($_FILES['post_image']['tmp_name'], $target)) {
-                    $image_path = $target;
-                }
-            } else {
-                $message = "صيغة الصورة غير مدعومة. الصيغ المتاحة: jpg, jpeg, png, gif, webp.";
+        // رفع الصورة إذا تم إرفاقها مع التحقق من الحجم والمحتوى الحقيقي.
+        if (isset($_FILES['post_image']) && (int)($_FILES['post_image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $file = $_FILES['post_image'];
+            if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                $message = "تعذر استلام الصورة المرفقة.";
                 $messageType = "error";
+            } elseif ((int)($file['size'] ?? 0) <= 0 || (int)$file['size'] > 5 * 1024 * 1024) {
+                $message = "حجم الصورة غير صالح أو يتجاوز الحد المسموح (5 ميغابايت).";
+                $messageType = "error";
+            } else {
+                $ext = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
+                $mime = $finfo->file($file['tmp_name']);
+                $image_info = @getimagesize($file['tmp_name']);
+                $allowed_mimes = [
+                    'image/jpeg' => ['jpg', 'jpeg'],
+                    'image/png' => ['png'],
+                    'image/gif' => ['gif'],
+                    'image/webp' => ['webp']
+                ];
+
+                if (!isset($allowed_mimes[$mime]) || !in_array($ext, $allowed_mimes[$mime], true) || !$image_info || ($image_info['mime'] ?? '') !== $mime) {
+                    $message = "محتوى الصورة المرفقة غير صالح أو غير مدعوم.";
+                    $messageType = "error";
+                } else {
+                    $upload_dir = __DIR__ . '/uploads';
+                    if (!is_dir($upload_dir) && !@mkdir($upload_dir, 0755, true) && !is_dir($upload_dir)) {
+                        $message = "تعذر إنشاء مجلد رفع الصور.";
+                        $messageType = "error";
+                    } else {
+                        $new_name = bin2hex(random_bytes(16)) . '.' . $ext;
+                        $target = $upload_dir . '/' . $new_name;
+                        if (move_uploaded_file($file['tmp_name'], $target)) {
+                            $image_path = 'uploads/' . $new_name;
+                        } else {
+                            $message = "تعذر حفظ الصورة المرفقة.";
+                            $messageType = "error";
+                        }
+                    }
+                }
             }
         }
 
@@ -328,6 +352,17 @@ $result = $conn->query(
             user-select: none;
             background: rgba(17, 28, 51, 0.95);
             transition: background 0.2s;
+        }
+        button.strip-header {
+            width: 100%;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            text-align: right;
+        }
+        .strip-header:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 2px;
         }
         .strip-header:hover {
             background: rgba(26, 44, 76, 0.95);
@@ -694,7 +729,7 @@ $result = $conn->query(
                 <div class="forum-thread-strip" id="topic-<?= $pid ?>" data-title="<?= htmlspecialchars(mb_strtolower($post['title']), ENT_QUOTES, 'UTF-8') ?>" data-author="<?= htmlspecialchars(mb_strtolower($author_name), ENT_QUOTES, 'UTF-8') ?>" data-content="<?= htmlspecialchars(mb_strtolower($post['content']), ENT_QUOTES, 'UTF-8') ?>">
                     
                     <!-- شريط الموضوع الرئيسي القابل للنقر والتمدد -->
-                    <div class="strip-header" onclick="toggleForumTopic(<?= $pid ?>)">
+                    <button type="button" class="strip-header" aria-expanded="false" aria-controls="topic-body-<?= $pid ?>" onclick="toggleForumTopic(<?= $pid ?>)">
                         <div class="strip-right">
                             <div class="strip-type-badge <?= $badge_class ?>" title="<?= $type_tag ?>">
                                 <?= $badge_icon ?>
@@ -719,10 +754,10 @@ $result = $conn->query(
                                 <span class="strip-arrow-icon">▼</span>
                             </span>
                         </div>
-                    </div>
+                    </button>
 
                     <!-- محتوى الموضوع المتمدد -->
-                    <div class="strip-content-body">
+                    <div id="topic-body-<?= $pid ?>" class="strip-content-body">
                         <!-- شريط الكاتب والمعلومات -->
                         <div class="post-author-box">
                             <div class="author-profile">
@@ -808,14 +843,17 @@ function toggleForumTopic(id) {
     const strip = document.getElementById('topic-' + id);
     if (!strip) return;
     const body = strip.querySelector('.strip-content-body');
+    const trigger = strip.querySelector('.strip-header');
     const isOpen = strip.classList.contains('is-open');
 
     if (isOpen) {
         body.style.display = 'none';
         strip.classList.remove('is-open');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
     } else {
         body.style.display = 'block';
         strip.classList.add('is-open');
+        if (trigger) trigger.setAttribute('aria-expanded', 'true');
     }
 }
 
@@ -826,6 +864,8 @@ function expandAllForumTopics() {
         if (body) {
             body.style.display = 'block';
             strip.classList.add('is-open');
+            const trigger = strip.querySelector('.strip-header');
+            if (trigger) trigger.setAttribute('aria-expanded', 'true');
         }
     });
 }
@@ -837,6 +877,8 @@ function collapseAllForumTopics() {
         if (body) {
             body.style.display = 'none';
             strip.classList.remove('is-open');
+            const trigger = strip.querySelector('.strip-header');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
         }
     });
 }
@@ -903,7 +945,7 @@ window.addEventListener('load', () => {
 </script>
 
 
-<script src="/frontend/js/job.js"></script>
+<script src="/frontend/js/job.js?v=3.0"></script>
 
 </body>
 

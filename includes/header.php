@@ -3,6 +3,9 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/../config/config.php';
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 // 6 أشكال أفاتار متطورة جداً vector 3D بطابع SeaWork الفاخر
 $avatar_preset_1 = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='bg1' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%230f2027'/><stop offset='100%' stop-color='%232c5364'/></linearGradient><linearGradient id='g1' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%2300c6ff'/><stop offset='100%' stop-color='%230072ff'/></linearGradient></defs><circle cx='50' cy='50' r='48' fill='url(%23bg1)' stroke='url(%23g1)' stroke-width='4'/><circle cx='50' cy='38' r='18' fill='url(%23g1)'/><path d='M20,84 C20,64 33,52 50,52 C67,52 80,84 80,84 Z' fill='url(%23g1)'/><polygon points='50,12 54,20 62,20 56,25 58,33 50,28 42,33 44,25 38,20 46,20' fill='%23f1c40f'/></svg>";
@@ -51,8 +54,24 @@ if (empty($header_avatar_url)) {
 }
 $header_current_page = basename($_SERVER['PHP_SELF'] ?? '');
 ?>
+<script>
+(function () {
+    let savedTheme = 'light';
+    try { savedTheme = localStorage.getItem('theme') || 'light'; } catch (error) {}
+    const isLight = savedTheme !== 'dark';
+    document.documentElement.classList.toggle('light-mode', isLight);
+    if (document.body) document.body.classList.toggle('light-mode', isLight);
+})();
+function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-mode');
+    document.documentElement.classList.toggle('light-mode', isLight);
+    try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch (error) {}
+}
+</script>
 <link rel="stylesheet" href="/frontend/css/universal-search.css">
 <link rel="stylesheet" href="/frontend/css/seawork-header.css?v=1.0">
+<link rel="stylesheet" href="/frontend/css/contrast-overrides.css?v=1.3">
+<link rel="stylesheet" href="/frontend/css/experience-refresh.css?v=1.0">
 <header class="site-header">
     <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
     <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="شريط التنقل الجانبي">
@@ -131,7 +150,7 @@ $header_current_page = basename($_SERVER['PHP_SELF'] ?? '');
     </div>
 
     <form action="/info.jobs.php" method="GET" class="search-box" role="search">
-        <input type="text" name="search" value="<?= htmlspecialchars($_GET['search'] ?? $_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="ابحث عن وظيفة، شركة، أو تخصص..." autocomplete="off">
+        <input type="text" name="search" aria-label="ابحث عن وظيفة أو شركة أو تخصص" value="<?= htmlspecialchars($_GET['search'] ?? $_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="ابحث عن وظيفة، شركة، أو تخصص..." autocomplete="off">
         <button type="submit" aria-label="بحث">🔍</button>
     </form>
 
@@ -144,7 +163,10 @@ $header_current_page = basename($_SERVER['PHP_SELF'] ?? '');
         <a href="/login.php" class="nav-link nav-link-auth<?= ($header_current_page === 'login.php') ? ' is-active' : '' ?>">LOGIN</a>
     </nav>
 
+    <script>window.SEAWORK_CSRF_TOKEN = <?= json_encode($_SESSION['csrf_token'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
+    <?php if ($header_current_page !== 'show.php'): ?>
     <script src="/frontend/js/job.js?v=3.0"></script>
+    <?php endif; ?>
     <script src="/frontend/js/universal-search.js"></script>
 </header>
 
@@ -298,5 +320,3 @@ $header_current_page = basename($_SERVER['PHP_SELF'] ?? '');
         </div>
     </div>
 </div>
-
-
