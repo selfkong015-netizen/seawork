@@ -1,12 +1,12 @@
 # Project Continuity Context
 
-> Portable handoff file for resuming SEAWORK work. No credentials or secrets are stored here.
+> Portable handoff file for resuming SEAWORK work. Never put secrets here.
 
 ## Metadata
 
 - `schema_version`: 1.0
 - `project_name`: SEAWORK
-- `last_updated`: 2026-12-16T13:39:20+03:00
+- `last_updated`: 2026-12-16T18:00:00+03:00
 - `updated_by`: Manus session
 - `canonical_repository`: GitHub `selfkong015-netizen/seawork`
 - `branch`: main
@@ -14,15 +14,15 @@
 
 ## User goal and scope
 
-- **Goal:** Maintain and deploy the SEAWORK PHP platform, with the light theme as the default and readable contrast, while preserving a portable record of all work so another conversation can resume safely.
-- **In scope:** Theme behavior, contrast fixes, GitHub updates, InfinityFree deployment, browser verification, and continuity handoffs.
-- **Out of scope:** Storing credentials or transferring permissions between accounts.
+- **Goal:** Modernize SEAWORK user-facing mobile interfaces into a cohesive app-like experience while maintaining the PHP platform and portable project continuity; resolve the audited defects in phases and verify them in an isolated environment.
+- **In scope:** Mobile-first UI, navigation, home, jobs, forum, tests, login/account, manager screens, permissions, uploads, exports, database compatibility, responsive behavior, accessibility, visual/browser verification, and later additions explicitly provided by the user. Preserve the light theme and readability.
+- **Out of scope:** Production database/data access, storing credentials, and production deployment. The user explicitly authorized committing and pushing the accumulated project changes to `main` on 2026-12-16; that authorization does not permit a production deployment.
 
 ## Current state
 
 - **Status:** in-progress
-- **Verified summary:** The local project and GitHub `main` branch contain the light-theme changes. The theme script now guards against loading before `body` exists. The deployed `frontend/js/job.js` was updated with the corrected path-preserving archive. A cache-busting header update is committed locally and on GitHub but still needs to be uploaded to InfinityFree because the file-manager session expired.
-- **Assumptions:** The InfinityFree hosting account and file-manager login remain available to the user.
+- **Verified summary (2026-12-16 18:00+03):** Starting local/GitHub `main` was `6490ea6`; accumulated code, schema, policy, and QA changes were committed as `e328927` and pushed to `origin/main`. The continuity update is being committed separately. Isolated preview copy: `/tmp/seawork-preview-20261216`, DB `seawork_preview_20261216`, synthetic data only, no production config. The QA ledger counts 46 unique findings: 37 locally closed and 9 open (3 source/UI items and 6 bundled-schema mismatches). Footer destination finding #32 was closed after confirming all three policy anchors resolve on HTTP 200; the separate footer contrast issue was corrected and measured. The actual production schema remains unknown. No production settings/data were read or used; no production deployment occurred.
+- **Assumptions:** The actual production schema and external migrations are unknown. Findings that depend on them remain conditional for production, even where the bundled schema demonstrably fails locally.
 
 ## Completed work
 
@@ -30,54 +30,72 @@
 |---|---|---|---|---|
 | 2026-12-15 | Made light mode the default and improved contrast | `frontend/js/job.js`, `frontend/css/job.css`, affected PHP pages | Local PHP checks and public page inspection | Completed locally and pushed |
 | 2026-12-15 | Deployed the first theme update | `/htdocs` on InfinityFree | File Manager extraction completed | Completed |
-| 2026-12-15 | Fixed theme initialization before `body` exists | `frontend/js/job.js` | Commit `58178a0`; corrected archive extracted with the preserved path | Completed in GitHub and deployed path |
-| 2026-12-16 | Added cache busting to the theme script | `includes/header.php` | Commit `3c0a033`; script reference is `/frontend/js/job.js?v=3.0` | GitHub complete; hosting upload pending |
+| 2026-12-15 | Fixed theme initialization before `body` exists | `frontend/js/job.js` | Commit `58178a0`; corrected archive extracted with preserved path | Completed in GitHub and deployed path |
+| 2026-12-16 | Added cache busting to the theme script | `includes/header.php` | Commit `3c0a033`; script reference `/frontend/js/job.js?v=3.0` | GitHub complete; hosting upload pending |
+| 2026-12-16 | Resumed from this context and checked skill workflow | `.manus/continuity/PROJECT-CONTEXT.md`; skill archive | GitHub `main` at `6490ea6`; continuity validator passed | Skill applied; deployment remains pending |
+| 2026-12-16 | Began app-like mobile refresh: updated bottom navigation, added forum tab and active-page semantics, safe-area/reduced-motion/focus styles, and light-mode surfaces | `includes/mobile_nav.php`, `frontend/css/mobile-navigation.css` | `git diff --check`; CSS braces; PHP lint; rendered output confirmed five entries and forum state | Local only; center-slot `aria-current` remains open |
+| 2026-12-16 | Hardened admin sessions, manager creation/privilege management, request ownership, manager POST CSRF, backup restore CSRF, and document downloads | `manger.php`, `download_company_document.php`, `export.php`, `export_center.php` | All 29 manager POST forms statically verified; isolated HTTP tests confirmed invalid CSRF 403, broker cannot create admin, cross-scope request unchanged, cross-scope document 404/main-admin download 200 | Local only; manager display still blocked by supplied-schema table/column mismatch |
+| 2026-12-16 | Reworked profile/test handling, server-side score checks, avatar validation/presets, question counts, and truthful save handling | `update_profile.php`, `frontend/js/job.js`, `tests.php`, `includes/header.php` | Isolated HTTP test ignored forged score and saved 4/4 after adding missing test column to QA DB; no-token request 403; guest upload 401; valid image accepted; fake image rejected | Local only; `avatar_url`/`test_results` absent from supplied schema |
+| 2026-12-16 | Fixed export/search/accessibility/UI findings | `export.php`, `export_center.php`, `info.jobs.php`, `universal_search_api.php`, `show.php`, `includes/header.php`, `info.set.php`, `main.php`, `login.php` | PHP/JS lint; static assertions; search API and page tested on synthetic job; CSV period/formula checks pass; login messages matched | Local only; live production schema and office-file opening not verified |
+| 2026-12-16 | Ran additional isolated QA; validated CV files, duplicate-submit concurrency, request history, responsive modal, developer-card contrast; cleaned QA artifacts and started preview | `/tmp/seawork-preview-20261216`; `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md` | PHP/MariaDB synthetic DB; DevTools 320×568 and 390×844; public preview endpoints returned 200; test ledger updated | 10 unique findings remain open (4 source/UI, 6 bundled-schema); no production writes |
+| 2026-12-16 | Re-set the synthetic preview account password and tested login/session to the home page | Local DB `seawork_preview_20261216` | HTTP 302 to `/main.php`; authenticated home showed both sample requests | Temporary credentials given to user in chat only; not recorded here |
+| 2026-12-16 | Applied responsive professional UI refresh, added animated abstract SVG, corrected hero contrast and prevented duplicate forum script loading | `frontend/css/experience-refresh.css`, `frontend/images/professional-motion.svg`, `main.php`, `includes/header.php`, `show.php` | PHP 8.3 lint, CSS/SVG checks, Chromium 1365×900 and 390×844 across five pages; all 200, no horizontal overflow, zero final page errors, reduced motion honored; preview link below | Local only; temporary preview uses synthetic MariaDB and no production data |
+| 2026-12-16 | Corrected low-contrast footer/legal links and affected hero/CTA links; verified footer policy destinations and refreshed QA ledger | `frontend/css/contrast-overrides.css`, `includes/header.php`, `includes/footer.php`, `policies.php`, QA report | Contrast minima: footer/legal 5.66:1, hero 7.94:1, CTA 4.85:1; five routes at 1365×900 and 390×844 all HTTP 200 without overflow or page errors; migration applied to disposable synthetic schema | Commit `e328927` pushed to `main`; screenshots remain local; no production deployment |
 
 ## Files and changes
 
-- **Modified:** `frontend/js/job.js` — default light theme, safe initialization, saved dark-mode preference respected.
-- **Modified:** `frontend/css/job.css` — readable light-mode colors and final contrast layer.
-- **Modified:** `includes/header.php` — cache-busting query `v=3.0` for the theme script.
-- **Created:** `.manus/continuity/PROJECT-CONTEXT.md` — this portable handoff file.
-- **Last relevant commit:** `3c0a033` — Bust theme script cache on deployed pages.
-- **Uncommitted changes:** continuity file is newly created and must be committed after validation.
+- **Modified in prior UI work:** `frontend/js/job.js`, `frontend/css/job.css`, `includes/header.php`, `includes/mobile_nav.php`, `frontend/css/mobile-navigation.css` — light theme, cache busting, app-like mobile navigation; previous local changes remain preserved.
+- **Modified in repair phase:** `manger.php`, `export.php`, `export_center.php`, `download_company_document.php`, `update_profile.php`, `tests.php`, `info.jobs.php`, `main.php`, `show.php`, `login.php`, `info.set.php`, `frontend/js/job.js`, `includes/header.php`, `frontend/css/contrast-overrides.css`.
+- **Created/maintained:** `.manus/continuity/PROJECT-CONTEXT.md`; `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`.
+- **Added for UI refresh:** `frontend/css/experience-refresh.css`; `frontend/images/professional-motion.svg`. Header loading is skipped for the forum because `show.php` loads the shared script once after its content.
+- **Last committed revision at resume:** `6490ea6`. Commit `e328927` contains the 26 accumulated source/schema/policy/QA files and is pushed. This continuity file is being updated separately to record the final external state. The two PNG preview screenshots remain local and are not staged.
 
 ## Verification
 
-- **Checks run:** PHP syntax checks on the affected PHP pages; public page content inspection; browser DOM and script-source checks; InfinityFree File Manager extraction progress.
-- **Passed:** GitHub push to `main`; theme archive extraction; deployed `job.js` source contains the safe `body` guard.
-- **Failed or inconclusive:** Existing browser tab continued to use a cached script URL before the `v=3.0` header change was deployed.
-- **Deployment state:** `https://seawork-team.freehosting.dev` is reachable. Final cache-busting package is prepared but not yet uploaded after the File Manager authentication session expired.
+- **Checks run:** all 26 PHP files passed `php -l`; `node --check frontend/js/job.js`; `git -c core.whitespace=cr-at-eol diff --check`; isolated HTTP and login requests; MariaDB tests with synthetic data; Chromium screenshots at 390×844 and 1365×900; DevTools modal measurements at 320×568 and 390×844; developer-card text contrast computed against `#f1f6fc` (6.47:1–14.97:1).
+- **UI refresh validation (2026-12-16 17:29+03):** `main.php`, `info.jobs.php`, `show.php`, `login.php`, and `manger.php` returned HTTP 200 at 1365×900 and 390×844. No horizontal overflow or final browser page errors; forum loaded one copy of `job.js`. The SVG loaded, the CSS was active, and `prefers-reduced-motion` disabled the hero float animation. Hero text used white/`#cbd5e1`; measured contrast versus the three background gradient stops was at least 8.31:1 for the heading and 5.59:1 for body copy. Initial forum duplicate-script and low-contrast findings were corrected and retested.
+- **Contrast and pre-merge validation (2026-12-16 17:53+03):** the global light-mode anchor rule had overridden footer links, yielding about 1.20:1 on the brown gradient. Scoped overrides now load as `contrast-overrides.css?v=1.3`; measured minima are footer/legal 5.66:1, hero links 7.94:1, and blue CTA text 4.85:1. Five routes across desktop/mobile (10 checks) returned HTTP 200 with no horizontal overflow or JavaScript page errors. All 26 PHP files passed lint, JS syntax and CSS/SVG checks passed, and the new migration applied successfully on a disposable MariaDB schema cloned from the Git baseline.
+- **Passed:** CSRF rejects; missing manager row clears session; main admin creates a hashed-password manager while broker is denied; broker scope controls work for decision/export/download; server regrades forged test score; valid avatar accepts while guest and fake content reject; search result/link and filter work after required test-only schema fields; login account-enumeration messages match; restore rejects missing CSRF; CSV formula prefix and date-range checks pass; XLS-compatible MIME/extension agree.
+- **Failed or inconclusive:** the supplied schema lacks `test_results`, `manager_notes`, `description`, `avatar_url`, `owner_admin_id`, and accounting/HR tables. Production schema/migrations are unknown. Three source/UI issues remain: legacy plaintext-password fallback, the email-column length limit, and missing `aria-current` on the center navigation slot. Full keyboard/screen-reader coverage, real-device touch tests, and opening Word/Excel files were not verified.
+- **Deployment state:** repair preview only; commit `e328927` is pushed to GitHub `main`; no production deployment. Prior deployed theme state is historical and does not include these repairs.
 
 ## External services and permissions
 
 | Service | Account/repository | State | Safe next action |
 |---|---|---|---|
-| GitHub | `selfkong015-netizen/seawork` | connected and pushed | Commit and push this continuity file |
-| InfinityFree hosting | `seawork-team.freehosting.dev` | site reachable; file manager session expired | User signs into the official InfinityFree dashboard and reopens Online File Manager |
-| Browser session | Manus sandbox | public browsing available; file-manager authentication expired | Reauthenticate without sharing credentials in chat |
+| GitHub | `selfkong015-netizen/seawork` | connected; remote `main` at `e328927`; current code batch pushed; continuity update still local | Commit/push the continuity update; do not deploy production |
+| InfinityFree hosting | `seawork-team.freehosting.dev` | earlier theme deployment reported; file-manager session expired | Reauthenticate only if a later explicit deployment is requested |
+| Manus preview | `https://8082-in5krthu8hj4d4gc0oro1-9e71e17a.us5.manus.computer/main.php` | verified HTTP 200 and visually inspected at 2026-12-16 17:29+03; live temporary sandbox service; synthetic DB only | Use the direct `/main.php` route; `/` is 404; preview ends when sandbox service stops |
+| Browser session | Manus Sandbox / local Chromium | screenshots reviewed; synthetic login verified; temporary cookie file removed after test | Repeat visual/interactivity checks after remaining UI fixes |
 
 Do not record passwords, API keys, cookies, verification codes, or private tokens.
 
 ## Decisions and changes of direction
 
-- 2026-12-16 **Decision:** Use a standalone `project-continuity-memory` skill plus a project-local `.manus/continuity/PROJECT-CONTEXT.md`. **Reason:** The skill is reusable, while the project file carries SEAWORK-specific state.
-- 2026-12-16 **Decision:** Never promise transfer of absolute permissions. **Reason:** Permissions are session-, connector-, browser-, and account-scoped.
-- 2026-12-16 **Decision:** Attach the updated continuity file in every task handoff or final response. **Reason:** The user wants the current project memory available directly in each conversation.
+- 2026-12-16 **Decision:** Use standalone `project-continuity-memory` plus `.manus/continuity/PROJECT-CONTEXT.md`. **Reason:** portable handoff while retaining project-specific state.
+- 2026-12-16 **Decision:** Do not claim permission transfer. **Reason:** access is session-, connector-, browser-, and account-scoped.
+- 2026-12-16 **Decision:** Preserve a detailed, deduplicated finding ledger alongside the continuity file. **Reason:** raw 49 count includes repeated/grouped findings; document the exact counting rule.
+- 2026-12-16 **Priority change (user):** app-like mobile UI refresh remains an active project goal; phased repairs/testing are now also authorized. **Reason:** user explicitly authorized repairs despite unavailable points balance and requested isolated tests.
+- 2026-12-16 **Design direction update (user):** Build a professional, sector-neutral business/employment visual identity; do not use maritime imagery because the SEAWORK name may change. Prefer non-photographic motion/vector/animation/anime-style visuals. A stock-photo search result was reviewed but not used: https://unsplash.com/photos/diverse-business-team-collaborating-in-a-modern-office-_4tpElFQemQ. **Reason:** the user explicitly preferred stylized visuals over real photos.
+- 2026-12-16 **Authorization update (user):** commit/push the accumulated project changes to GitHub `main`, including the current contrast repair. Production deployment remains out of scope. **Reason:** user explicitly requested integration and then clarified inclusion of prior system changes.
+- 2026-12-16 **Database choice:** the preview remains on isolated MariaDB; the compatibility migration was tested only on a disposable synthetic MariaDB schema. No Supabase or production migration was attempted. **Reason:** the checked-in application uses MariaDB/mysqli and no production database access is authorized.
 
 ## Blockers and risks
 
-- **Blocker:** InfinityFree File Manager requires reauthentication. **Owner:** user. **Resolution:** Sign in through the official InfinityFree dashboard, then reopen Online File Manager.
-- **Risk:** A browser cache can show the old theme script. **Mitigation:** Deploy `includes/header.php` with `job.js?v=3.0`, then verify in a fresh tab.
+- **Blocker:** actual runtime DB schema/migrations are not available. **Owner:** user/provider; no connector is needed for local testing. **Resolution:** compare a sanitized/test schema or provide a dedicated non-production database connector only if testing the real deployment schema is desired; never provide production data for this local test.
+- **Risk:** missing columns/tables in supplied schemas cause runtime failures; manager page does an implicit `owner_admin_id` ALTER, but other fields/tables still fail. **Mitigation:** design reviewed, versioned migrations and test against a separate staging schema.
+- **Risk:** legacy plaintext-password fallback, email schema limit and center-slot `aria-current` remain open. **Mitigation:** plan safe migration/reset before removing fallback, resolve remaining source/UI findings, and compare tested schema migrations with a non-production schema.
+- **Deployment blocker:** prior context reports expired hosting File Manager login; no repair package deployed. **Resolution:** require explicit deployment request and reauthenticate through official dashboard.
+- **Scale caveat:** UI and page-level HTTP verification do not prove support for one million users or concurrent sessions. **Mitigation:** separately test the application, database, caching, CDN, and load balancing with a defined workload and isolated staging infrastructure.
 
 ## Next actions
 
-1. Reauthenticate InfinityFree File Manager without sending credentials in chat.
-2. Upload and extract `/home/ubuntu/seawork-theme-final.zip` into `/htdocs`.
-3. Open the public site in a fresh tab and verify `localStorage.theme`, `html.light-mode`, `body.light-mode`, and readable light-mode colors.
-4. Commit and push this continuity file to the SEAWORK repository.
-5. Package and save the `project-continuity-memory` skill, then use this file for future resumes.
+1. Commit and push this final continuity update to GitHub `main`; do not deploy to production.
+2. Address the three remaining source/UI items: safe legacy-password migration, email-length alignment, and center-slot `aria-current`.
+3. Compare/test the compatibility migration and missing accounting/HR tables against an explicitly supplied non-production schema; do not assume the production schema matches the bundled one.
+4. Extend keyboard/screen-reader, real-device, and Word/Excel opening tests; recalculate unique open findings after repairs.
+5. Keep production deployment separate from the authorized GitHub push; plan a separate load test before making any million-user capacity claim.
 
 ## Resume instructions
 
-Start by reading this file, checking repository status and the listed evidence, then continue with the first unblocked action. Reconfirm current credentials and permissions; this file does not transfer access from another account or session.
+Start by reading this file and `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`, checking repository status, then continue with the first unblocked repair. Reconfirm current credentials and permissions; this file does not transfer access from another account or conversation.
