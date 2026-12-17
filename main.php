@@ -143,24 +143,25 @@ if ($posts_res) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SEAWORK | الوظائف والتوظيف ومنصة الأعمال</title>
+    <title>SEAWORK (سيورك) | وظائف وتوظيف ومنتدى مهني</title>
 
     <!-- وصف موجز وصادق لمحتوى الصفحة الرئيسية -->
-    <meta name="description" content="تصفح الوظائف وفرص العمل، وتعرّف على الشركات والاختبارات المهنية ومقالات الأعمال عبر منصة SEAWORK.">
-    <meta name="author" content="SEAWORK Team">
+    <meta name="description" content="منصة SEAWORK (سيورك) للوظائف وفرص العمل، ومنتدى مهني لمشاركة الوظائف والمقالات وتبادل الخبرات. تعرّف على المنصة وابدأ البحث عن فرصتك.">
+    <meta name="keywords" content="SEAWORK, SeaWork, سيورك, وظائف, منتدى وظائف, فرص عمل, التوظيف">
+    <meta name="author" content="SEAWORK">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://seawork-team.freehosting.dev/">
 
     <!-- وسوم مشاركة وسائل التواصل الاجتماعي (Open Graph / Twitter) -->
-    <meta property="og:title" content="SEAWORK | الوظائف والتوظيف ومنصة الأعمال">
-    <meta property="og:description" content="تصفح الوظائف وفرص العمل، وتعرّف على الشركات والاختبارات المهنية ومقالات الأعمال عبر منصة SEAWORK.">
+    <meta property="og:title" content="SEAWORK (سيورك) | وظائف وتوظيف ومنتدى مهني">
+    <meta property="og:description" content="منصة SEAWORK (سيورك) للوظائف وفرص العمل، ومنتدى مهني لمشاركة الوظائف والمقالات وتبادل الخبرات.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://seawork-team.freehosting.dev/">
     <meta property="og:site_name" content="SEAWORK">
     <meta property="og:locale" content="ar_AR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SEAWORK | الوظائف والتوظيف ومنصة الأعمال">
-    <meta name="twitter:description" content="تصفح الوظائف وفرص العمل والاختبارات المهنية ومقالات الأعمال عبر SEAWORK.">
+    <meta name="twitter:title" content="SEAWORK (سيورك) | وظائف وتوظيف ومنتدى مهني">
+    <meta name="twitter:description" content="منصة SEAWORK (سيورك) للوظائف وفرص العمل ومنتدى المقالات والخبرات المهنية.">
 
     <!-- بيانات Schema.org JSON-LD المهيكلة لظهور الموقع في أوائل محركات البحث Google -->
     <script type="application/ld+json">
@@ -172,13 +173,15 @@ if ($posts_res) {
           "@id": "https://seawork-team.freehosting.dev/#website",
           "url": "https://seawork-team.freehosting.dev/",
           "name": "SEAWORK",
-          "description": "منصة SEAWORK للتوظيف والاختبارات المهنية ومقالات الأعمال.",
+          "alternateName": ["سيورك", "SeaWork"],
+          "description": "منصة SEAWORK (سيورك) للوظائف وفرص العمل والاختبارات المهنية ومقالات الأعمال.",
           "inLanguage": "ar"
         },
         {
           "@type": "Organization",
           "@id": "https://seawork-team.freehosting.dev/#organization",
           "name": "SEAWORK",
+          "alternateName": ["سيورك", "SeaWork"],
           "url": "https://seawork-team.freehosting.dev/",
           "contactPoint": {
             "@type": "ContactPoint",
@@ -284,9 +287,9 @@ if ($posts_res) {
     <section class="hero">
         <div class="hero-heading-grid">
             <div class="hero-copy">
-                <div class="hero-badge">🚀 المنصة الأولى الموثوقة للتوظيف والأعمال</div>
+                <div class="hero-badge">🚀 SEAWORK (سيورك) — منصة وظائف ومنتدى مهني</div>
                 <h1>ابحث عن <span class="gradient-text">وظيفتك المثالية</span> بكل سهولة</h1>
-                <p>انضم إلى أكبر منصة توظيف تفاعلية واستكشف آلاف الفرص الوظيفية المتاحة في كبرى الشركات.</p>
+                <p>تصفح الوظائف وفرص العمل، وشارك في منتدى SEAWORK (سيورك) المهني لمناقشة الوظائف والمقالات وتبادل الخبرات.</p>
             </div>
             <div class="experience-hero-visual" aria-hidden="true">
                 <img src="/frontend/images/professional-motion.svg" alt="" width="640" height="520" decoding="async">

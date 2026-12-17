@@ -3,14 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>عن منصة SEAWORK للتوظيف والأعمال</title>
-    <meta name="description" content="تعرّف على منصة SEAWORK وأقسامها للتوظيف والأعمال والاختبارات المهنية، وطرق التواصل مع فريق المنصة.">
+    <title>عصام أحمد علي داحش العبدي | مطور SEAWORK (سيورك)</title>
+    <meta name="description" content="عصام أحمد علي داحش العبدي، مهندس برمجيات ومطور منصة SEAWORK (سيورك)، منصة الوظائف وفرص العمل والمنتدى المهني.">
+    <meta name="keywords" content="عصام أحمد علي داحش العبدي, SEAWORK, سيورك, SeaWork, مطور ويب, منصة وظائف, منتدى مهني">
+    <meta name="author" content="عصام أحمد علي داحش العبدي">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://seawork-team.freehosting.dev/info.set.php">
-    <meta property="og:title" content="عن منصة SEAWORK للتوظيف والأعمال">
-    <meta property="og:description" content="معلومات عن منصة SEAWORK وأقسامها وخدماتها المهنية.">
+    <meta property="og:title" content="عصام أحمد علي داحش العبدي | مطور SEAWORK (سيورك)">
+    <meta property="og:description" content="تعرف على عصام أحمد علي داحش العبدي، مهندس البرمجيات ومطور منصة SEAWORK (سيورك).">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://seawork-team.freehosting.dev/info.set.php">
+    <meta property="og:site_name" content="SEAWORK">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="عصام أحمد علي داحش العبدي | SEAWORK (سيورك)">
+    <meta name="twitter:description" content="مهندس برمجيات ومطور منصة SEAWORK (سيورك).">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": "https://seawork-team.freehosting.dev/info.set.php",
+      "name": "عصام أحمد علي داحش العبدي | مطور SEAWORK (سيورك)",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "عصام أحمد علي داحش العبدي",
+        "jobTitle": "مهندس برمجيات ومطور ويب",
+        "description": "مبرمج مختص بتطبيقات الويب وتطبيقات الهاتف ونظم المعلومات، ومطور منصة SEAWORK (سيورك).",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "SEAWORK",
+          "alternateName": "سيورك",
+          "url": "https://seawork-team.freehosting.dev/"
+        }
+      }
+    }
+    </script>
    
     <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.1">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -52,7 +79,7 @@
     <main class="container">
         <section class="about-section">
             <h2 class="about-story-heading">
-                <span>قصة منصة SEAWORK</span>
+                <span>قصة منصة SEAWORK (سيورك)</span>
                 <img src="/frontend/images/seawork-icon.png" alt="SeaWork" class="about-seawork-icon">
             </h2>
             <p>
@@ -73,7 +100,7 @@
             <div class="dev-card">
                 <h2>عن مبرمج النظام 💻</h2>
                 <h3>عصام أحمد علي داحش العبدي</h3>
-                <h4>مهندس برمجيات ومطور واجهات متكاملة (Full-Stack Developer)</h4>
+                <h4>مهندس برمجيات ومطور منصة SEAWORK (سيورك)</h4>
                 <p>
              مبرمج مختص بتطبيقات الويب وتطبيقات الهاتف  ونظم المعلومات 
                 </p>

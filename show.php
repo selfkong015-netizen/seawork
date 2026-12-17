@@ -209,9 +209,19 @@ $result = $conn->query(
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>منتدى الوظائف والمقالات - SEAWORK</title>
-    <meta name="description" content="منتدى SEAWORK لمقالات الوظائف والأعمال والنقاش المهني.">
-    <meta name="robots" content="noindex, follow">
+    <title>منتدى وظائف وفرص عمل | SEAWORK (سيورك)</title>
+    <meta name="description" content="منتدى وظائف وفرص عمل ومقالات مهنية في SEAWORK (سيورك). شارك فرصة حقيقية، وناقش مسارك المهني، وتبادل الخبرات مع المجتمع.">
+    <meta name="keywords" content="منتدى وظائف, وظائف, فرص عمل, SEAWORK, سيورك, التوظيف, مقالات مهنية">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://seawork-team.freehosting.dev/show.php">
+    <meta property="og:title" content="منتدى وظائف وفرص عمل | SEAWORK (سيورك)">
+    <meta property="og:description" content="منتدى مهني لمشاركة الوظائف والمقالات وتبادل الخبرات في SEAWORK (سيورك).">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://seawork-team.freehosting.dev/show.php">
+    <meta property="og:site_name" content="SEAWORK">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="منتدى وظائف وفرص عمل | SEAWORK (سيورك)">
+    <meta name="twitter:description" content="شارك الوظائف والمقالات المهنية وتبادل الخبرات في منتدى SEAWORK (سيورك).">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/frontend/css/job.css?v=2.1">
 
@@ -622,8 +632,8 @@ $result = $conn->query(
     <!-- شريط رأس المنتدى الاحترافي -->
     <div class="forum-top-bar">
         <div class="forum-title-group">
-            <h1>💬 منتدى الوظائف والمقالات</h1>
-            <p>شارك الوظائف، استكشف المقالات والفيديوهات المهنية، وتبادل الخبرات مع مجتمع SEAWORK</p>
+            <h1>💬 منتدى وظائف وفرص العمل والمقالات المهنية</h1>
+            <p>منتدى SEAWORK (سيورك) لمشاركة الوظائف وفرص العمل، واستكشاف المقالات والفيديوهات المهنية وتبادل الخبرات مع المجتمع.</p>
         </div>
         <div class="forum-actions-group">
             <button type="button" class="btn-new-topic" onclick="toggleNewPostBox()">
