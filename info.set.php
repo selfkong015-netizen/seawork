@@ -3,7 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>حول الموقع - SEAWORK</title>
+    <title>عن منصة SEAWORK للتوظيف والأعمال</title>
+    <meta name="description" content="تعرّف على منصة SEAWORK وأقسامها للتوظيف والأعمال والاختبارات المهنية، وطرق التواصل مع فريق المنصة.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://seawork-team.freehosting.dev/info.set.php">
+    <meta property="og:title" content="عن منصة SEAWORK للتوظيف والأعمال">
+    <meta property="og:description" content="معلومات عن منصة SEAWORK وأقسامها وخدماتها المهنية.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://seawork-team.freehosting.dev/info.set.php">
    
     <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.1">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">

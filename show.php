@@ -210,6 +210,8 @@ $result = $conn->query(
           content="width=device-width, initial-scale=1.0">
 
     <title>منتدى الوظائف والمقالات - SEAWORK</title>
+    <meta name="description" content="منتدى SEAWORK لمقالات الوظائف والأعمال والنقاش المهني.">
+    <meta name="robots" content="noindex, follow">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/frontend/css/job.css?v=2.1">
 

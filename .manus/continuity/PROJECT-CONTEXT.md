@@ -106,3 +106,18 @@ Do not record passwords, API keys, cookies, verification codes, or private token
 ## Resume instructions
 
 Start by reading this file and `.manus/continuity/QA-TEST-RESULTS-2026-12-16.md`, checking repository status, then continue with the first unblocked repair. Reconfirm current credentials and permissions; this file does not transfer access from another account or conversation.
+
+
+## Deployment completion update — 2026-12-16 19:14+03
+
+> This dated update supersedes the earlier in-progress deployment notes above.
+
+- Repository `main` and `origin/main` are at `65dfeaa` (`Add secure Google OAuth sign-in and account linking`); working tree was clean after deployment.
+- User explicitly authorized both production database migrations and deployment. A full predeployment `htdocs` backup existed before file replacement; a production SQL export was created earlier and kept private.
+- Applied `database/migrations/20261216_core_schema_compatibility.sql` through phpMyAdmin. Import reported duplicate-column notices for columns already present; phpMyAdmin then showed 18 tables.
+- Applied `database/migrations/20261216_google_oidc.sql` successfully (one query). Verified `google_identities` in Structure; production database now shows 19 tables.
+- Uploaded and extracted `seawork_65dfeaa_deploy.zip` into `/htdocs`; File Manager reported 52 files extracted. Confirmed `google_oauth.php` and updated PHP files are present. `config/local.php` remained present at 204 B and was never opened or replaced. The existing `uploads/avatars` and `uploads/company_documents` directories remain present.
+- Browser smoke checks after deploy rendered `main.php`, `login.php?mode=login`, `info.jobs.php`, `show.php`, and `tests.php`. No real login, registration, OAuth callback, or data-writing workflow was exercised. Raw non-browser HTTP requests receive InfinityFree's JavaScript verification interstitial; do not count those responses as application-page checks.
+- Google OAuth is still not live: hosting config was preserved untouched, no Google client credentials were available, and the login view did not show a configured Google sign-in action. Do not claim OAuth login/linking is activated until credentials, callback URI, and a real consenting-user test are completed.
+- Rechecked repository contents: no `SKILL.md`, `.skill`, or `.skill.zip` exists in `selfkong015-netizen/seawork`; the repository contains continuity/QA memory only. No skill was installed from it.
+- Remaining user-facing prerequisite: provision Google Web OAuth `Client ID`, `Client Secret`, and `APP_URL` securely in `config/local.php`, then test OAuth start/callback and account linking with a consenting account. Never commit or disclose secrets.

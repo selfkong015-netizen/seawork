@@ -10,7 +10,13 @@ require_once __DIR__ . '/config/config.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الاختبارات العملية والمهارية | منصة SEAWORK</title>
-    <meta name="description" content="اختبر مهاراتك العملية والتقنية والإدارية واصل إلى نسبة إتقانك وشاراتك التفاعلية في منصة SEAWORK">
+    <meta name="description" content="اختبر مهاراتك في البرمجة والتقنية والإدارة عبر اختبارات SEAWORK المهنية، وتابع نتائجك وشاراتك بعد تسجيل الدخول.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://seawork-team.freehosting.dev/tests.php">
+    <meta property="og:title" content="الاختبارات العملية والمهارية | SEAWORK">
+    <meta property="og:description" content="اختبارات مهنية في البرمجة والتقنية والإدارة على منصة SEAWORK.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://seawork-team.freehosting.dev/tests.php">
     <link rel="stylesheet" href="/frontend/css/job.css?v=2.1">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
 </head>

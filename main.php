@@ -143,24 +143,24 @@ if ($posts_res) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SEAWORK - منصة التوظيف والأعمال الأولى</title>
+    <title>SEAWORK | الوظائف والتوظيف ومنصة الأعمال</title>
 
-    <!-- وسوم الـ SEO للظهور في محركات البحث -->
-    <meta name="description" content="منصة SEAWORK هي البوابة الأولى للتوظيف وربط الكفاءات والباحثين عن العمل بأفضل الشركات والمؤسسات التجارية. استكشف الوظائف المتاحة واستلم العروض فوراً.">
-    <meta name="keywords" content="وظائف, توظيف, شركات, عمل عن بعد, سير ذاتية, فرص عمل, SEAWORK, منتدى الأعمال">
+    <!-- وصف موجز وصادق لمحتوى الصفحة الرئيسية -->
+    <meta name="description" content="تصفح الوظائف وفرص العمل، وتعرّف على الشركات والاختبارات المهنية ومقالات الأعمال عبر منصة SEAWORK.">
     <meta name="author" content="SEAWORK Team">
     <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://seawork-team.freehosting.dev/">
 
     <!-- وسوم مشاركة وسائل التواصل الاجتماعي (Open Graph / Twitter) -->
-    <meta property="og:title" content="SEAWORK - منصة التوظيف وسوق الأعمال الأولى">
-    <meta property="og:description" content="البوابة الأولى للتوظيف وربط الكفاءات بأفضل الشركات والمؤسسات التجارية. استكشف الوظائف واستلم العروض فوراً.">
+    <meta property="og:title" content="SEAWORK | الوظائف والتوظيف ومنصة الأعمال">
+    <meta property="og:description" content="تصفح الوظائف وفرص العمل، وتعرّف على الشركات والاختبارات المهنية ومقالات الأعمال عبر منصة SEAWORK.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://seawork.net/main.php">
+    <meta property="og:url" content="https://seawork-team.freehosting.dev/">
     <meta property="og:site_name" content="SEAWORK">
     <meta property="og:locale" content="ar_AR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SEAWORK - منصة التوظيف وسوق الأعمال الأولى">
-    <meta name="twitter:description" content="البوابة الأولى للتوظيف وربط الكفاءات بأفضل الشركات.">
+    <meta name="twitter:title" content="SEAWORK | الوظائف والتوظيف ومنصة الأعمال">
+    <meta name="twitter:description" content="تصفح الوظائف وفرص العمل والاختبارات المهنية ومقالات الأعمال عبر SEAWORK.">
 
     <!-- بيانات Schema.org JSON-LD المهيكلة لظهور الموقع في أوائل محركات البحث Google -->
     <script type="application/ld+json">
@@ -169,22 +169,17 @@ if ($posts_res) {
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://seawork.net/#website",
-          "url": "https://seawork.net/main.php",
+          "@id": "https://seawork-team.freehosting.dev/#website",
+          "url": "https://seawork-team.freehosting.dev/",
           "name": "SEAWORK",
-          "description": "منصة SEAWORK هي البوابة الرقمية الأولى للتوظيف وربط الكفاءات والباحثين عن العمل بأفضل الشركات والمؤسسات التجارية في المنطقة.",
-          "inLanguage": "ar",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://seawork.net/info.jobs.php?search={search_term_string}",
-            "query-input": "required name=search_term_string"
-          }
+          "description": "منصة SEAWORK للتوظيف والاختبارات المهنية ومقالات الأعمال.",
+          "inLanguage": "ar"
         },
         {
           "@type": "Organization",
-          "@id": "https://seawork.net/#organization",
+          "@id": "https://seawork-team.freehosting.dev/#organization",
           "name": "SEAWORK",
-          "url": "https://seawork.net/main.php",
+          "url": "https://seawork-team.freehosting.dev/",
           "contactPoint": {
             "@type": "ContactPoint",
             "telephone": "+967-774316070",

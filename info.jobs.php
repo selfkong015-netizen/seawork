@@ -279,66 +279,18 @@ if ($result) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الوظائف المتاحة وفرص العمل - SEAWORK</title>
+    <title>الوظائف وفرص العمل | SEAWORK</title>
 
     <!-- تحسين محركات البحث SEO ووسوم المشاركة -->
-    <meta name="description" content="استكشف أحدث الوظائف الشاغرة وفرص العمل في كبرى الشركات والمؤسسات. قدم سيرتك الذاتية وتواصل مباشرة مع أصحاب الأعمال عبر منصة SEAWORK.">
-    <meta name="keywords" content="وظائف شاغرة, فرص عمل, توظيف, شركات, رواتب, تقديم وظيفة, SEAWORK">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://seawork.net/info.jobs.php">
-    <meta property="og:title" content="الوظائف المتاحة وفرص العمل - SEAWORK">
-    <meta property="og:description" content="استكشف أحدث الوظائف الشاغرة وقدم طلبك الآن عبر منصة SEAWORK.">
+    <meta name="description" content="تصفح الوظائف الشاغرة وفرص العمل المنشورة على SEAWORK، واطّلع على تفاصيل الوظيفة والجهة والموقع قبل التقديم.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://seawork-team.freehosting.dev/info.jobs.php">
+    <meta property="og:title" content="الوظائف وفرص العمل | SEAWORK">
+    <meta property="og:description" content="تصفح الوظائف الشاغرة وفرص العمل المنشورة على SEAWORK، واطّلع على تفاصيلها قبل التقديم.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://seawork.net/info.jobs.php">
+    <meta property="og:url" content="https://seawork-team.freehosting.dev/info.jobs.php">
 
-    <!-- Schema.org JSON-LD مهيكل لمحرك بحث وظائف Google (Google for Jobs) -->
-    <?php if (!empty($jobs_list)): ?>
-    <script type="application/ld+json">
-    [
-        <?php 
-        $json_jobs = [];
-        foreach (array_slice($jobs_list, 0, 15) as $jb) {
-            $json_jobs[] = json_encode([
-                "@context" => "https://schema.org/",
-                "@type" => "JobPosting",
-                "title" => $jb['job_title'],
-                "description" => !empty($jb['description']) ? $jb['description'] : ($jb['job_title'] . ' لدى ' . $jb['company_name']),
-                "identifier" => [
-                    "@type" => "PropertyValue",
-                    "name" => $jb['company_name'],
-                    "value" => "JOB-" . $jb['job_id']
-                ],
-                "datePosted" => date('Y-m-d'),
-                "validThrough" => date('Y-m-d', strtotime('+3 months')),
-                "employmentType" => "FULL_TIME",
-                "hiringOrganization" => [
-                    "@type" => "Organization",
-                    "name" => $jb['company_name']
-                ],
-                "jobLocation" => [
-                    "@type" => "Place",
-                    "address" => [
-                        "@type" => "PostalAddress",
-                        "addressLocality" => $jb['location'],
-                        "addressCountry" => "YE"
-                    ]
-                ],
-                "baseSalary" => [
-                    "@type" => "MonetaryAmount",
-                    "currency" => "YER",
-                    "value" => [
-                        "@type" => "QuantitativeValue",
-                        "value" => (float)$jb['salary'],
-                        "unitText" => "MONTH"
-                    ]
-                ]
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        }
-        echo implode(",\n", $json_jobs);
-        ?>
-    ]
-    </script>
-    <?php endif; ?>
+    <!-- لا تُضاف JobPosting إلى صفحة القائمة؛ يلزم لكل وظيفة صفحة تفاصيل مستقلة وبيانات نشر وصلاحية حقيقية. -->
 
     <link rel="stylesheet" type="text/css" href="/frontend/css/job.css?v=2.1">
 
