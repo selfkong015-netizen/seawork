@@ -143,24 +143,23 @@ if ($posts_res) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SEAWORK (سيورك) | وظائف وتوظيف ومنتدى مهني</title>
+    <title>SEAWORK (سيورك) | وظائف وفرص عمل ومنتدى مهني</title>
 
     <!-- وصف موجز وصادق لمحتوى الصفحة الرئيسية -->
     <meta name="description" content="منصة SEAWORK (سيورك) للوظائف وفرص العمل، ومنتدى مهني لمشاركة الوظائف والمقالات وتبادل الخبرات. تعرّف على المنصة وابدأ البحث عن فرصتك.">
-    <meta name="keywords" content="SEAWORK, SeaWork, سيورك, وظائف, منتدى وظائف, فرص عمل, التوظيف">
     <meta name="author" content="SEAWORK">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://seawork-team.freehosting.dev/">
+    <link rel="canonical" href="https://seawork-team.freehosting.dev/main.php">
 
     <!-- وسوم مشاركة وسائل التواصل الاجتماعي (Open Graph / Twitter) -->
-    <meta property="og:title" content="SEAWORK (سيورك) | وظائف وتوظيف ومنتدى مهني">
+    <meta property="og:title" content="SEAWORK (سيورك) | وظائف وفرص عمل ومنتدى مهني">
     <meta property="og:description" content="منصة SEAWORK (سيورك) للوظائف وفرص العمل، ومنتدى مهني لمشاركة الوظائف والمقالات وتبادل الخبرات.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://seawork-team.freehosting.dev/">
+    <meta property="og:url" content="https://seawork-team.freehosting.dev/main.php">
     <meta property="og:site_name" content="SEAWORK">
     <meta property="og:locale" content="ar_AR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SEAWORK (سيورك) | وظائف وتوظيف ومنتدى مهني">
+    <meta name="twitter:title" content="SEAWORK (سيورك) | وظائف وفرص عمل ومنتدى مهني">
     <meta name="twitter:description" content="منصة SEAWORK (سيورك) للوظائف وفرص العمل ومنتدى المقالات والخبرات المهنية.">
 
     <!-- بيانات Schema.org JSON-LD المهيكلة لظهور الموقع في أوائل محركات البحث Google -->
@@ -170,8 +169,8 @@ if ($posts_res) {
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://seawork-team.freehosting.dev/#website",
-          "url": "https://seawork-team.freehosting.dev/",
+          "@id": "https://seawork-team.freehosting.dev/main.php#website",
+          "url": "https://seawork-team.freehosting.dev/main.php",
           "name": "SEAWORK",
           "alternateName": ["سيورك", "SeaWork"],
           "description": "منصة SEAWORK (سيورك) للوظائف وفرص العمل والاختبارات المهنية ومقالات الأعمال.",
@@ -179,10 +178,10 @@ if ($posts_res) {
         },
         {
           "@type": "Organization",
-          "@id": "https://seawork-team.freehosting.dev/#organization",
+          "@id": "https://seawork-team.freehosting.dev/main.php#organization",
           "name": "SEAWORK",
           "alternateName": ["سيورك", "SeaWork"],
-          "url": "https://seawork-team.freehosting.dev/",
+          "url": "https://seawork-team.freehosting.dev/main.php",
           "contactPoint": {
             "@type": "ContactPoint",
             "telephone": "+967-774316070",
@@ -334,7 +333,7 @@ if ($posts_res) {
         </div>
 
         <div class="hero-popular-searches">
-            <span>🔥 الأكثر بحثاً:</span>
+            <span>🔎 ابحث حسب التخصص:</span>
             <a href="info.jobs.php?search=تطوير+الويب">تطوير الويب</a>
             <a href="info.jobs.php?search=تصميم">تصميم</a>
             <a href="info.jobs.php?search=محاسبة">محاسبة</a>
@@ -343,79 +342,45 @@ if ($posts_res) {
     </section>
 
     <!-- =========================
-         قسم الإحصائيات والأرقام
-         ========================= -->
-    <section class="statistics">
-        <div class="box">
-            <div class="stat-icon">💼</div>
-            <h2>5000+</h2>
-            <p>وظيفة متاحة</p>
-        </div>
-        <div class="box">
-            <div class="stat-icon">🏢</div>
-            <h2>250+</h2>
-            <p>شركة موثوقة</p>
-        </div>
-        <div class="box">
-            <div class="stat-icon">👥</div>
-            <h2>12000+</h2>
-            <p>مستخدم نشط</p>
-        </div>
-        <div class="box">
-            <div class="stat-icon">🚀</div>
-            <h2>300+</h2>
-            <p>وظيفة جديدة أسبوعياً</p>
-        </div>
-    </section>
-
-    <!-- =========================
-         قسم التخصصات الأكثر طلباً
+         تصفح الوظائف حسب التخصص
          ========================= -->
     <section class="categories-container">
         <div class="section-title-wrap">
-            <h2 style="font-size:28px; color:#00c6ff; font-weight:800; text-align:center; margin-bottom:6px;">🎯 التخصصات الأكثر طلباً</h2>
-            <p class="section-subtitle" style="text-align:center;">اختر المجالات الأكثر نمواً واكتشف الوظائف المتاحة بها</p>
+            <h2 style="font-size:28px; color:#00c6ff; font-weight:800; text-align:center; margin-bottom:6px;">🎯 تصفّح الوظائف حسب التخصص</h2>
+            <p class="section-subtitle" style="text-align:center;">استخدم روابط التخصص لعرض نتائج البحث ذات الصلة.</p>
         </div>
         <div class="cards">
             <a href="info.jobs.php?search=تطوير+الويب" class="category-card">
                 <div class="cat-icon">💻</div>
                 <div class="cat-name">تطوير الويب</div>
-                <div class="cat-count">120+ وظيفة</div>
             </a>
             <a href="info.jobs.php?search=تطوير+التطبيقات" class="category-card">
                 <div class="cat-icon">📱</div>
                 <div class="cat-name">تطوير التطبيقات</div>
-                <div class="cat-count">95+ وظيفة</div>
             </a>
             <a href="info.jobs.php?search=الأمن+السيبراني" class="category-card">
                 <div class="cat-icon">🖥</div>
                 <div class="cat-name">الأمن السيبراني</div>
-                <div class="cat-count">45+ وظيفة</div>
             </a>
             <a href="info.jobs.php?search=الذكاء+الاصطناعي" class="category-card">
                 <div class="cat-icon">🤖</div>
                 <div class="cat-name">الذكاء الاصطناعي</div>
-                <div class="cat-count">60+ وظيفة</div>
             </a>
             <a href="info.jobs.php?search=التصميم" class="category-card">
                 <div class="cat-icon">🎨</div>
                 <div class="cat-name">التصميم الجرافيكي</div>
-                <div class="cat-count">80+ وظيفة</div>
             </a>
             <a href="info.jobs.php?search=المحاسبة" class="category-card">
                 <div class="cat-icon">📊</div>
                 <div class="cat-name">المحاسبة والمالية</div>
-                <div class="cat-count">110+ وظيفة</div>
             </a>
             <a href="info.jobs.php?search=الهندسة" class="category-card">
                 <div class="cat-icon">⚙</div>
                 <div class="cat-name">الهندسة والتقنية</div>
-                <div class="cat-count">75+ وظيفة</div>
             </a>
             <a href="info.jobs.php?search=الطب" class="category-card">
                 <div class="cat-icon">🏥</div>
                 <div class="cat-name">الرعاية الصحية</div>
-                <div class="cat-count">30+ وظيفة</div>
             </a>
         </div>
     </section>
@@ -425,8 +390,8 @@ if ($posts_res) {
          ========================= -->
     <section class="jobs">
         <div class="section-title-wrap">
-            <h2>🔥 أحدث الوظائف الشاغرة</h2>
-            <p class="section-subtitle">استكشف أحدث الفرص المتاحة في مختلف المجالات وقدم طلبك مباشرة</p>
+            <h2>🔥 إعلانات الوظائف المنشورة</h2>
+            <p class="section-subtitle">استكشف إعلانات الوظائف المنشورة على SEAWORK، وتحقق من تفاصيل كل إعلان قبل التقديم.</p>
         </div>
 
         <!-- أزرار التصفية السريعة -->
@@ -568,19 +533,19 @@ if ($posts_res) {
          مميزات المنصة
          ========================= -->
     <section class="features">
-        <h2>💡 لماذا تختار SEAWORK؟</h2>
+        <h2>💡 كيف تساعدك SEAWORK؟</h2>
         <div class="cards">
             <div class="card">
-                <h3 style="margin-bottom:10px;">✔ وظائف محدثة يومياً</h3>
-                <p style="color:#cbd5e1;">إضافة شواغر جديدة من مختلف الشركات والقطاعات بانتظام.</p>
+                <h3 style="margin-bottom:10px;">✔ تصفح إعلانات الوظائف</h3>
+                <p style="color:#cbd5e1;">راجع المسمى الوظيفي والجهة والموقع كما وردت في كل إعلان.</p>
             </div>
             <div class="card">
-                <h3 style="margin-bottom:10px;">✔ شركات موثوقة وموثقة</h3>
-                <p style="color:#cbd5e1;">نتعاون مع أفضل الشركات والبيوت التجارية المعتمدة.</p>
+                <h3 style="margin-bottom:10px;">✔ التقديم عبر المنصة</h3>
+                <p style="color:#cbd5e1;">سجّل الدخول وأرسل طلبك عندما يكون التقديم متاحاً في الإعلان.</p>
             </div>
             <div class="card">
-                <h3 style="margin-bottom:10px;">✔ تقديم سريع وسهل</h3>
-                <p style="color:#cbd5e1;">اعثر على الوظيفة المناسبة وقدم عليها بضغطة زر واحدة.</p>
+                <h3 style="margin-bottom:10px;">✔ مجتمع مهني</h3>
+                <p style="color:#cbd5e1;">شارك في منتدى SEAWORK للنقاش حول الوظائف والخبرات المهنية.</p>
             </div>
         </div>
     </section>
@@ -604,7 +569,7 @@ if ($posts_res) {
             <div class="card">
                 <div style="font-size:24px; font-weight:bold; color:#00c6ff; margin-bottom:5px;">3</div>
                 <h4 style="color:#fff; margin-bottom:5px;">ابحث عن وظيفة</h4>
-                <p style="color:#cbd5e1; font-size:13px;">استكشف آلاف الوظائف المناسبة</p>
+                <p style="color:#cbd5e1; font-size:13px;">تصفّح إعلانات الوظائف المنشورة حالياً</p>
             </div>
             <div class="card">
                 <div style="font-size:24px; font-weight:bold; color:#00c6ff; margin-bottom:5px;">4</div>
@@ -614,59 +579,24 @@ if ($posts_res) {
         </div>
     </section>
 
-    <!-- =========================
-         شركاء النجاح والشركات المعتمدة
-         ========================= -->
-    <section class="partners-section">
-        <h2 style="font-size:24px; color:#00c6ff; font-weight:700; margin-bottom:8px;">🤝 شركات وبيوت تجارية تثق بنا</h2>
-        <p style="color:#94a3b8; font-size:14px;">نتعاون مع أفضل المؤسسات والشركات لتوفير أفضل الفرص الوظيفية</p>
-        <div class="partners-grid">
-            <div class="partner-badge">🏢 شركة تقنية المتقدمة</div>
-            <div class="partner-badge">💼 مجموعة الأفق التجارية</div>
-            <div class="partner-badge">🖥 مؤسسة الحلول البرمجية</div>
-            <div class="partner-badge">🏥 مجموعة الرعاية الصحية</div>
-            <div class="partner-badge">🌐 بنك الأمل والاستثمار</div>
-        </div>
-    </section>
-
-    <!-- =========================
-         آراء المستخدمين والعملاء
-         ========================= -->
-    <section class="reviews">
-        <h2>💬 آراء المستخدمين والشركات</h2>
+    <!-- روابط داخلية واضحة إلى الصفحات العامة الأساسية -->
+    <section class="features">
+        <h2>استكشف صفحات SEAWORK (سيورك)</h2>
         <div class="cards">
-            <div class="card review-card">
-                <div class="review-stars">⭐⭐⭐⭐⭐</div>
-                <p style="color:#cbd5e1; font-size:14px; line-height:1.6;">"حصلت على وظيفة مطور ويب خلال أسبوع واحد بفضل منصة SEAWORK. تجربة رائعة وتواصل سريع!"</p>
-                <div class="user-info">
-                    <div class="user-avatar">👨‍💻</div>
-                    <div>
-                        <h4 style="color:#4db8ff; font-size:15px; margin:0;">أحمد علي</h4>
-                        <span style="font-size:12px; color:#94a3b8;">مطور برمجيات</span>
-                    </div>
-                </div>
+            <div class="card">
+                <h3>الوظائف وفرص العمل</h3>
+                <p style="color:#cbd5e1;">تصفح إعلانات الوظائف المنشورة وراجع معلوماتها قبل التقديم.</p>
+                <a href="/info.jobs.php">تصفح الوظائف وفرص العمل</a>
             </div>
-            <div class="card review-card">
-                <div class="review-stars">⭐⭐⭐⭐⭐</div>
-                <p style="color:#cbd5e1; font-size:14px; line-height:1.6;">"موقع ممتاز جداً وساعدنا كشركة في توظيف أفضل الكفاءات الإدارية بسهولة ومرونة كاملة."</p>
-                <div class="user-info">
-                    <div class="user-avatar">👩‍💼</div>
-                    <div>
-                        <h4 style="color:#4db8ff; font-size:15px; margin:0;">سارة المحمدي</h4>
-                        <span style="font-size:12px; color:#94a3b8;">مديرة موارد بشرية</span>
-                    </div>
-                </div>
+            <div class="card">
+                <h3>منتدى الوظائف والفرص المهنية</h3>
+                <p style="color:#cbd5e1;">اقرأ المشاركات المهنية وشارك في النقاشات المنشورة.</p>
+                <a href="/show.php">زيارة منتدى SEAWORK للوظائف</a>
             </div>
-            <div class="card review-card">
-                <div class="review-stars">⭐⭐⭐⭐⭐</div>
-                <p style="color:#cbd5e1; font-size:14px; line-height:1.6;">"واجهة واضحة وسريعة في البحث، التقديم عليها مباشر وبدون تعقيدات. أنصح الجميع بها."</p>
-                <div class="user-info">
-                    <div class="user-avatar">👨‍💼</div>
-                    <div>
-                        <h4 style="color:#4db8ff; font-size:15px; margin:0;">محمد خالد</h4>
-                        <span style="font-size:12px; color:#94a3b8;">محاسب مالي</span>
-                    </div>
-                </div>
+            <div class="card">
+                <h3>عن منصة SEAWORK</h3>
+                <p style="color:#cbd5e1;">تعرف على المنصة ومطورها من صفحة التعريف.</p>
+                <a href="/info.set.php">معلومات عن SEAWORK (سيورك)</a>
             </div>
         </div>
     </section>

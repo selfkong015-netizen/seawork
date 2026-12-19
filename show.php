@@ -211,7 +211,6 @@ $result = $conn->query(
 
     <title>منتدى وظائف وفرص عمل | SEAWORK (سيورك)</title>
     <meta name="description" content="منتدى وظائف وفرص عمل ومقالات مهنية في SEAWORK (سيورك). شارك فرصة حقيقية، وناقش مسارك المهني، وتبادل الخبرات مع المجتمع.">
-    <meta name="keywords" content="منتدى وظائف, وظائف, فرص عمل, SEAWORK, سيورك, التوظيف, مقالات مهنية">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://seawork-team.freehosting.dev/show.php">
     <meta property="og:title" content="منتدى وظائف وفرص عمل | SEAWORK (سيورك)">
