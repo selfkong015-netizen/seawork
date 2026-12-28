@@ -201,7 +201,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>أصحاب العمل - SEAWORK</title>
+    <title>بوابة أصحاب العمل والشركات | SEAWORK</title>
+    <meta name="description" content="بوابة SEAWORK المخصصة لأصحاب العمل والشركات للتواصل بشأن فرص التوظيف.">
+    <meta name="robots" content="noindex, follow">
    
 
     <link rel="stylesheet"

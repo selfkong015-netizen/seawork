@@ -100,8 +100,8 @@ function toggleTheme() {
             <li><a href="/tests.php"><span class="drawer-icon">🧪</span> <span>EXSAM</span></a></li>
             <li><a href="/sales1.php"><span class="drawer-icon">💼</span> <span>التسجيل كعميل تجاري</span></a></li>
             <li><a href="/login.php"><span class="drawer-icon">🔑</span> <span>تسجيل الدخول / حسابي</span></a></li>
-            <li><a href="/info.jobs.php"><span class="drawer-icon">📋</span> <span>معلومات الأعمال والوظائف</span></a></li>
-            <li><a href="/show.php"><span class="drawer-icon">💬</span> <span>منتدى النقاش</span></a></li>
+            <li><a href="/info.jobs.php"><span class="drawer-icon">📋</span> <span>الوظائف وفرص العمل</span></a></li>
+            <li><a href="/show.php"><span class="drawer-icon">💬</span> <span>منتدى الوظائف</span></a></li>
             <li><a href="/info.set.php"><span class="drawer-icon">ℹ️</span> <span>حول الموقع والتفاصيل</span></a></li>
             <?php if (!empty($_SESSION['manager_logged_in'])): ?>
             
@@ -156,8 +156,8 @@ function toggleTheme() {
 
     <nav class="main" aria-label="التنقل الرئيسي">
         <a href="/main.php" class="nav-link<?= ($header_current_page === 'main.php') ? ' is-active' : '' ?>">الرئيسية</a>
-        <a href="/info.jobs.php" class="nav-link<?= ($header_current_page === 'info.jobs.php') ? ' is-active' : '' ?>">معلومات الاعمال</a>
-        <a href="/show.php" class="nav-link<?= ($header_current_page === 'show.php') ? ' is-active' : '' ?>">المنتدى</a>
+        <a href="/info.jobs.php" class="nav-link<?= ($header_current_page === 'info.jobs.php') ? ' is-active' : '' ?>">الوظائف وفرص العمل</a>
+        <a href="/show.php" class="nav-link<?= ($header_current_page === 'show.php') ? ' is-active' : '' ?>">منتدى الوظائف</a>
         <a href="/tests.php" class="nav-link nav-link-featured<?= ($header_current_page === 'tests.php') ? ' is-active' : '' ?>">EXSAM</a>
         <a href="/info.set.php" class="nav-link<?= ($header_current_page === 'info.set.php') ? ' is-active' : '' ?>">حول الموقع</a>
         <a href="/login.php" class="nav-link nav-link-auth<?= ($header_current_page === 'login.php') ? ' is-active' : '' ?>">LOGIN</a>

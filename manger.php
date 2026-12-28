@@ -398,7 +398,7 @@ if ($is_manager) {
 }
 
 // تحديد التبويب الحالي للحفاظ على ثبات الواجهات عند العمليات
-$active_tab = trim($_POST['active_section'] ?? $_GET['section'] ?? '');
+$active_tab = trim($_POST['active_section'] ?? $_GET['section'] ?? $_GET['active_section'] ?? '');
 if ($active_tab === '' && isset($_POST['action'])) {
     $act = $_POST['action'];
     if (in_array($act, ['update_office_profile', 'clear_office_profile'], true)) {
@@ -1558,15 +1558,26 @@ $admins = [];
 $commissions = [];
 $broker_jobs = [];
 $search_query = trim((string)($_GET['search'] ?? $_GET['q'] ?? ''));
+$manager_search_active = ($search_query !== '');
+$manager_search_like = '%' . $search_query . '%';
+$manager_search_is_id = ($search_query !== '' && ctype_digit($search_query));
+$manager_search_id = $manager_search_is_id ? (int)$search_query : 0;
+/* عند البحث: لا LIMIT (يرجع كل المطابقات أينما كانت في قاعدة البيانات) — بدون بحث: آخر 5 فقط */
+$manager_limit_clause = $manager_search_active ? '' : ' LIMIT 5';
 
 if ($is_manager) {
 
     /* طلبات التقديم - المدير الرئيسي يرى الكل، الوسيط يرى طلباته فقط */
+    $manager_search_where_apps = '';
+    if ($manager_search_active) {
+        $esc_q = $conn->real_escape_string($manager_search_like);
+        $manager_search_where_apps = " AND (a.app_id = {$manager_search_id} OR a.applicant_name LIKE '{$esc_q}' OR a.applicant_email LIKE '{$esc_q}' OR a.applicant_experience LIKE '{$esc_q}' OR a.applicant_message LIKE '{$esc_q}' OR a.status LIKE '{$esc_q}' OR j.job_title LIKE '{$esc_q}' OR j.company_name LIKE '{$esc_q}' OR u.username LIKE '{$esc_q}' OR u.email LIKE '{$esc_q}' OR e.company_name LIKE '{$esc_q}')";
+    }
     if ($is_main_admin) {
         $apps_sql = "SELECT
                         a.app_id, a.applicant_name, a.applicant_email, a.applicant_experience,
                         a.applicant_message, a.cv AS application_cv, a.status, a.manager_notes,
-                        a.user_id, a.job_id, j.job_title, j.company_name AS job_company,
+                        a.user_id, a.job_id, a.created_at, j.job_title, j.company_name AS job_company,
                         j.salary, j.location, j.employer_id,
                         u.username AS real_username, u.email AS real_email, u.gender, u.age, u.cv AS user_cv,
                         e.company_name, e.industry, e.company_email, e.company_phone,
@@ -1575,13 +1586,15 @@ if ($is_manager) {
                      LEFT JOIN iuesrs AS u ON u.user_id = a.user_id
                      LEFT JOIN ijobs AS j ON j.job_id = a.job_id
                      LEFT JOIN iemployers AS e ON e.employer_id = j.employer_id
-                     ORDER BY a.app_id DESC";
+                     WHERE (1=1)
+                     {$manager_search_where_apps}
+                     ORDER BY a.app_id DESC{$manager_limit_clause}";
     } else {
         /* الوسيط يرى فقط الطلبات المقدمة على وظائفه */
         $apps_sql = "SELECT
                         a.app_id, a.applicant_name, a.applicant_email, a.applicant_experience,
                         a.applicant_message, a.cv AS application_cv, a.status, a.manager_notes,
-                        a.user_id, a.job_id, j.job_title, j.company_name AS job_company,
+                        a.user_id, a.job_id, a.created_at, j.job_title, j.company_name AS job_company,
                         j.salary, j.location, j.employer_id,
                         u.username AS real_username, u.email AS real_email, u.gender, u.age, u.cv AS user_cv,
                         e.company_name, e.industry, e.company_email, e.company_phone,
@@ -1591,7 +1604,8 @@ if ($is_manager) {
                      LEFT JOIN ijobs AS j ON j.job_id = a.job_id
                      LEFT JOIN iemployers AS e ON e.employer_id = j.employer_id
                      WHERE j.owner_admin_id = {$current_admin_id}
-                     ORDER BY a.app_id DESC";
+                     {$manager_search_where_apps}
+                     ORDER BY a.app_id DESC{$manager_limit_clause}";
     }
 
     $apps_result = $conn->query($apps_sql);
@@ -1604,21 +1618,39 @@ if ($is_manager) {
 
     /* المستخدمون - المدير الرئيسي فقط */
     if ($is_main_admin) {
-        $users_result = $conn->query("SELECT user_id, username, email, gender, age, cv FROM iuesrs ORDER BY user_id DESC");
+        if ($manager_search_active) {
+            $esc_q = $conn->real_escape_string($manager_search_like);
+            $users_sql = "SELECT user_id, username, email, gender, age, cv, created_at FROM iuesrs WHERE (user_id = {$manager_search_id} OR username LIKE '{$esc_q}' OR email LIKE '{$esc_q}' OR gender LIKE '{$esc_q}') ORDER BY user_id DESC";
+        } else {
+            $users_sql = "SELECT user_id, username, email, gender, age, cv, created_at FROM iuesrs ORDER BY user_id DESC LIMIT 5";
+        }
+        $users_result = $conn->query($users_sql);
         if ($users_result) {
             while ($row = $users_result->fetch_assoc()) { $users[] = $row; }
             $users_result->free();
         }
 
         /* الشركات */
-        $companies_result = $conn->query("SELECT employer_id, company_name, industry, company_email, company_phone, job_title, job_requiremnt, salary_range, official_document FROM iemployers ORDER BY employer_id DESC");
+        if ($manager_search_active) {
+            $esc_q = $conn->real_escape_string($manager_search_like);
+            $companies_sql = "SELECT employer_id, company_name, industry, company_email, company_phone, job_title, job_requiremnt, salary_range, official_document, created_at FROM iemployers WHERE (employer_id = {$manager_search_id} OR company_name LIKE '{$esc_q}' OR industry LIKE '{$esc_q}' OR company_email LIKE '{$esc_q}' OR company_phone LIKE '{$esc_q}' OR job_title LIKE '{$esc_q}') ORDER BY employer_id DESC";
+        } else {
+            $companies_sql = "SELECT employer_id, company_name, industry, company_email, company_phone, job_title, job_requiremnt, salary_range, official_document, created_at FROM iemployers ORDER BY employer_id DESC LIMIT 5";
+        }
+        $companies_result = $conn->query($companies_sql);
         if ($companies_result) {
             while ($row = $companies_result->fetch_assoc()) { $companies[] = $row; }
             $companies_result->free();
         }
 
         /* الوظائف (كل الوظائف للمدير الرئيسي) */
-        $jobs_result = $conn->query("SELECT j.job_id, j.job_title, j.company_name, j.salary, j.location, j.employer_id, j.owner_admin_id, e.company_email FROM ijobs AS j LEFT JOIN iemployers AS e ON e.employer_id = j.employer_id ORDER BY j.job_id DESC");
+        if ($manager_search_active) {
+            $esc_q = $conn->real_escape_string($manager_search_like);
+            $jobs_sql = "SELECT j.job_id, j.job_title, j.company_name, j.salary, j.location, j.employer_id, j.owner_admin_id, j.created_at, e.company_email FROM ijobs AS j LEFT JOIN iemployers AS e ON e.employer_id = j.employer_id WHERE (j.job_id = {$manager_search_id} OR j.job_title LIKE '{$esc_q}' OR j.company_name LIKE '{$esc_q}' OR j.location LIKE '{$esc_q}' OR j.salary LIKE '{$esc_q}' OR j.description LIKE '{$esc_q}' OR e.company_name LIKE '{$esc_q}') ORDER BY j.job_id DESC";
+        } else {
+            $jobs_sql = "SELECT j.job_id, j.job_title, j.company_name, j.salary, j.location, j.employer_id, j.owner_admin_id, j.created_at, e.company_email FROM ijobs AS j LEFT JOIN iemployers AS e ON e.employer_id = j.employer_id ORDER BY j.job_id DESC LIMIT 5";
+        }
+        $jobs_result = $conn->query($jobs_sql);
         if ($jobs_result) {
             while ($row = $jobs_result->fetch_assoc()) { $jobs[] = $row; }
             $jobs_result->free();
@@ -1782,12 +1814,13 @@ if ($is_manager) {
         <?php endif; ?>
 
         <!-- شريط البحث المتقدم للمدير -->
-        <div class="manager-search-box">
-            <input type="text" id="managerSearchInput" value="<?= manager_h($search_query) ?>" placeholder="🔍 ابحث عن مستخدم، شركة، مقابلة/طلب تقديم، مسمى وظيفي، بريد، أو حالة..." oninput="filterManagerTables()">
-            <button type="button" class="manager-btn manager-primary" onclick="filterManagerTables()">بحث</button>
-            <button type="button" class="manager-btn" style="background:#4a5568; color:#fff;" onclick="clearManagerSearch()">مسح</button>
-            <span id="searchResultCount" style="margin-right:auto; font-weight:bold; color:#4db8ff;"></span>
-        </div>
+        <form method="GET" action="manger.php" class="manager-search-box" onsubmit="return managerSearchSubmit();">
+            <input type="hidden" name="section" id="managerSearchSection" value="<?= manager_h($active_tab) ?>">
+            <input type="text" id="managerSearchInput" name="search" value="<?= manager_h($search_query) ?>" placeholder="🔍 ابحث في كل قاعدة البيانات: مستخدم، شركة، مقابلة/طلب، وظيفة، بريد، حالة، أو رقم ID..." oninput="managerSearchLive(this.value)">
+            <button type="submit" class="manager-btn manager-primary">بحث شامل</button>
+            <a href="manger.php?section=<?= manager_h($active_tab) ?>" class="manager-btn" style="background:#4a5568; color:#fff; text-decoration:none; display:inline-flex; align-items:center;">مسح / آخر 5</a>
+            <span id="searchResultCount" style="margin-right:auto; font-weight:bold; color:#4db8ff;"><?= $manager_search_active ? '🔎 نتائج البحث الشامل في قاعدة البيانات لـ: ' . manager_h($search_query) : 'يعرض آخر 5 مدخلات فقط — ابحث للوصول لأي سجل أينما كان' ?></span>
+        </form>
 
         <div class="manager-tabs">
             <?php if ($is_main_admin): ?>
@@ -1874,7 +1907,7 @@ if ($is_manager) {
             <?php endif; ?>
         </div>
         <section id="applications" class="manager-section <?= ($active_tab === 'applications') ? 'active' : '' ?>">
-            <h2>📩 طلبات التقديم</h2>
+            <h2>📩 طلبات التقديم والمقابلات <?= $manager_search_active ? '— نتائج البحث' : '— آخر 5' ?></h2>
             <div class="manager-table-wrap">
                 <table class="manager-table">
                     <thead>
@@ -2003,7 +2036,7 @@ if ($is_manager) {
         </section>
 
         <section id="users" class="manager-section <?= ($active_tab === 'users') ? 'active' : '' ?>">
-            <h2>👤 المستخدمون</h2>
+            <h2>👤 المستخدمون <?= $manager_search_active ? '— نتائج البحث' : '— آخر 5' ?></h2>
             <div class="manager-table-wrap">
                 <table class="manager-table">
                     <thead>
@@ -2050,7 +2083,7 @@ if ($is_manager) {
         </section>
 
         <section id="companies" class="manager-section <?= ($active_tab === 'companies') ? 'active' : '' ?>">
-            <h2>🏢 الشركات</h2>
+            <h2>🏢 الشركات <?= $manager_search_active ? '— نتائج البحث' : '— آخر 5' ?></h2>
             <div class="manager-table-wrap">
                 <table class="manager-table">
                     <thead>
@@ -2101,7 +2134,7 @@ if ($is_manager) {
         </section>
 
         <section id="jobs" class="manager-section <?= ($active_tab === 'jobs') ? 'active' : '' ?>">
-            <h2>💼 إدارة الوظائف المتاحة</h2>
+            <h2>💼 إدارة الوظائف المتاحة <?= $manager_search_active ? '— نتائج البحث' : '— آخر 5' ?></h2>
             <div class="manager-table-wrap">
                 <table class="manager-table">
                     <thead>
@@ -2396,6 +2429,9 @@ if ($is_manager) {
                     <form action="/export.php" method="GET" target="_blank" class="manager-form">
                         <input type="hidden" name="action" value="export_user_dossier">
 
+                        <label for="dossier_user_search">🔍 ابحث عن المستخدم المراد تصديره (اسم / بريد / رقم ID) *</label>
+                        <input type="text" id="dossier_user_search" placeholder="اكتب للبحث الفوري في كل المستخدمين... مثال: الاسم أو البريد أو رقم المستخدم" style="width:100%; padding:10px; border-radius:8px; background:#0f1a2e; color:#fff; border:1px solid #4db8ff; box-sizing:border-box; margin-bottom:8px;" oninput="filterDossierUsers(this.value)" autocomplete="off">
+                        <div id="dossier_user_count" style="color:#7dd3fc; font-size:13px; margin-bottom:8px;">يتم البحث في جميع المستخدمين المسجلين — اختر النتيجة ثم اضغط تصدير الملف الشامل.</div>
                         <label for="dossier_user_id">اختر العميل / المستخدم *</label>
                         <select id="dossier_user_id" name="user_id" required style="width:100%; padding:10px; border-radius:8px; background:#0f1a2e; color:#fff; border:1px solid #4db8ff;">
                             <option value="">-- اختر المستخدم من القائمة --</option>
@@ -3219,6 +3255,44 @@ function openEditCommissionModal(id, title, amount, due, notes, status) {
     document.getElementById('editCommissionModal').style.display = 'block';
 }
 
+var managerSearchTimer = null;
+function managerSearchLive(value) {
+    if (managerSearchTimer) clearTimeout(managerSearchTimer);
+    managerSearchTimer = setTimeout(function(){
+        var sectionEl = document.getElementById('managerSearchSection');
+        var section = sectionEl ? sectionEl.value : '';
+        var q = encodeURIComponent(value.trim());
+        window.location.href = 'manger.php?section=' + encodeURIComponent(section) + '&search=' + q;
+    }, 650);
+}
+function managerSearchSubmit() {
+    var sectionEl = document.getElementById('managerSearchSection');
+    if (sectionEl) {
+        var activeBtn = document.querySelector('.manager-tabs button.active-tab');
+        if (activeBtn) {
+            var m = activeBtn.className.match(/tab-btn-([a-z_]+)/);
+            if (m) sectionEl.value = m[1];
+        }
+    }
+    return true;
+}
+function filterDossierUsers(query) {
+    var q = (query || '').trim().toLowerCase();
+    var sel = document.getElementById('dossier_user_id');
+    var counter = document.getElementById('dossier_user_count');
+    if (!sel) return;
+    var visible = 0;
+    Array.prototype.forEach.call(sel.options, function(opt){
+        if (!opt.value) { opt.hidden = false; return; }
+        var match = (q === '' || opt.text.toLowerCase().indexOf(q) !== -1 || opt.value === q);
+        opt.hidden = !match;
+        if (match) visible++;
+    });
+    if (counter) counter.textContent = q === '' ? ('إجمالي المستخدمين: ' + visible + ' — اكتب للبحث أو اختر من القائمة.') : ('نتائج البحث: ' + visible + ' مستخدم مطابق لـ "' + query.trim() + '"');
+    if (q !== '' && visible === 1) {
+        Array.prototype.forEach.call(sel.options, function(opt){ if (!opt.hidden && opt.value) sel.value = opt.value; });
+    }
+}
 function filterManagerTables() {
     var input = document.getElementById('managerSearchInput');
     if (!input) return;

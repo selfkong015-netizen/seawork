@@ -7,6 +7,7 @@ require_once __DIR__ . '/config/config.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>السياسات والمساعدة | SEAWORK</title>
+    <meta name="robots" content="noindex, follow">
     <link rel="stylesheet" href="/frontend/css/job.css?v=2.1">
     <style>
         .policy-page{max-width:900px;margin:32px auto;padding:0 16px;color:#26364a;line-height:1.85}

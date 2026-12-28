@@ -54,10 +54,10 @@ if (!empty($_SESSION['manager_logged_in']) || !empty($_SESSION['admin_id'])) {
         <span class="center-label">أضف إعلان</span>
     </a>
 
-    <!-- 4. المنتدى: يزيل التكرار مع رابط الحساب في العنصر الخامس -->
-    <a href="/show.php" class="seawork-mob-nav-item <?= ($current_page === 'show.php') ? 'active' : '' ?>" <?= ($current_page === 'show.php') ? 'aria-current="page"' : '' ?> title="المنتدى">
-        <span class="nav-icon" aria-hidden="true">💬</span>
-        <span class="nav-label">المنتدى</span>
+    <!-- 4. الصفحة الرئيسية -->
+    <a href="/main.php" class="seawork-mob-nav-item <?= ($current_page === 'main.php' || $current_page === 'index.php') ? 'active' : '' ?>" <?= ($current_page === 'main.php' || $current_page === 'index.php') ? 'aria-current="page"' : '' ?> title="الصفحة الرئيسية">
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span class="nav-label">الرئيسية</span>
     </a>
 
     <!-- 5. الحساب / تسجيل الدخول الديناميكي -->

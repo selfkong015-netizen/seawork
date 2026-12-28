@@ -6,14 +6,14 @@ Allow: /show.php
 Allow: /tests.php
 Allow: /sales1.php
 Allow: /info.set.php
-Allow: /login.php
 Allow: /frontend/
 
-# منع الزواحف من مسارات الإدارة والنسخ الاحتياطية الحساسة
+# قواعد الزحف لا تمنح حماية وصول؛ حماية الملفات الحساسة يجب أن يفرضها الخادم.
 Disallow: /manger.php
 Disallow: /backups/
 Disallow: /config/
 Disallow: /modules/
 Disallow: /scratch/
+Disallow: /uploads/
 
-Sitemap: https://seawork.net/sitemap.xml
+Sitemap: https://seawork-team.freehosting.dev/sitemap.xml

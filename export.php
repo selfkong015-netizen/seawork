@@ -45,6 +45,22 @@ if (!$is_main_admin && $current_admin_id > 0) {
     }
 }
 
+/* إصلاح التصدير بالتواريخ: ضمان وجود عمود created_at في جداول التصدير (كان مفقوداً فتفشل استعلامات التاريخ وتبدو الملفات فارغة) */
+foreach (['iapplications', 'iuesrs', 'iemployers', 'ijobs'] as $__export_table) {
+    $__cols = [];
+    $__cres = $conn->query("SHOW COLUMNS FROM `$__export_table`");
+    if ($__cres) { while ($__crow = $__cres->fetch_assoc()) { $__cols[] = $__crow['Field']; } }
+    if (!in_array('created_at', $__cols, true)) {
+        @$conn->query("ALTER TABLE `$__export_table` ADD COLUMN created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP");
+    }
+}
+function seawork_valid_export_date($v): string {
+    $v = trim((string)$v);
+    if ($v === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) return '';
+    $ts = strtotime($v);
+    return $ts === false ? '' : date('Y-m-d', $ts);
+}
+
 function h($val): string {
     return htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8');
 }
@@ -60,6 +76,9 @@ if ($action === 'export_report') {
     $format = strtolower($_REQUEST['format'] ?? 'excel'); // excel, word
     $from_date = trim($_REQUEST['from_date'] ?? '');
     $to_date = trim($_REQUEST['to_date'] ?? '');
+    $from_date = seawork_valid_export_date($from_date);
+    $to_date = seawork_valid_export_date($to_date);
+    if ($from_date !== '' && $to_date !== '' && $from_date > $to_date) { $tmp_d = $from_date; $from_date = $to_date; $to_date = $tmp_d; }
 
     // التحقق من الصلاحيات: الأقسام العامة محجوبة عن الوسطاء
     if (!$is_main_admin && in_array($type, ['users', 'companies'], true)) {
@@ -195,6 +214,12 @@ if ($action === 'export_report') {
         if (!$is_main_admin) {
             $sql .= " AND j.owner_admin_id = {$current_admin_id}";
         }
+        if (!empty($from_date)) {
+            $sql .= " AND DATE(j.created_at) >= '" . $conn->real_escape_string($from_date) . "'";
+        }
+        if (!empty($to_date)) {
+            $sql .= " AND DATE(j.created_at) <= '" . $conn->real_escape_string($to_date) . "'";
+        }
         $sql .= " ORDER BY j.job_id DESC";
         $res = $conn->query($sql);
         ?>
@@ -206,6 +231,7 @@ if ($action === 'export_report') {
                     <th>اسم الشركة / الجهة</th>
                     <th>الراتب</th>
                     <th>الموقع</th>
+                    <th>تاريخ الإضافة</th>
                     <th>الشروط والوصف</th>
                 </tr>
             </thead>
@@ -218,11 +244,12 @@ if ($action === 'export_report') {
                         <td><?= h($r['company_name']) ?></td>
                         <td><?= h($r['salary']) ?></td>
                         <td><?= h($r['location']) ?></td>
+                        <td><?= h($r['created_at'] ?? '-') ?></td>
                         <td><?= h($r['description'] ?? '-') ?></td>
                     </tr>
                 <?php endwhile; ?>
             <?php else: ?>
-                <tr><td colspan="6" style="text-align:center;">لا توجد وظائف مسجلة.</td></tr>
+                <tr><td colspan="7" style="text-align:center;">لا توجد وظائف مسجلة ضمن هذه الفترة.</td></tr>
             <?php endif; ?>
             </tbody>
         </table>
